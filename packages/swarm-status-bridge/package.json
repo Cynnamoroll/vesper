@@ -1,0 +1,27 @@
+{
+  "name": "@vesper/swarm-status-bridge",
+  "version": "0.1.0",
+  "description": "Zero-ingress status bridge posting Vercel eve run updates into Factory sessions with explicit external=eve attribution",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.typecheck.json --noEmit",
+    "test": "vitest run",
+    "lint": "tsc -p tsconfig.typecheck.json --noEmit"
+  },
+  "dependencies": {
+    "@factory/droid-sdk": "^0.12.0",
+    "zod": "^4.6.7"
+  }
+}

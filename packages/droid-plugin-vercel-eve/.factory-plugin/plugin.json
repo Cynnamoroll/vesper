@@ -1,0 +1,16 @@
+{
+  "name": "droid-plugin-vercel-eve",
+  "version": "0.1.0",
+  "description": "Optional zero-footprint Factory Droid plugin adding the explicit /handoff-to-eve skill for delegating long-running tasks to a team's deployed Vesper eve endpoint.",
+  "author": {
+    "name": "Vesper Contributors"
+  },
+  "skills": [
+    "skills/handoff-to-eve"
+  ],
+  "hooks": {},
+  "capabilities": {
+    "interceptsTurns": false,
+    "requiresHostedBridge": false
+  }
+}

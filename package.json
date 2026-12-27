@@ -1,0 +1,45 @@
+{
+  "name": "vesper",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "npm@11.21.3",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "setup:self-host": "tsx scripts/setup-self-host.ts",
+    "video:render": "node video/render.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsx": "^4.19.3",
+    "turbo": "^2.5.0",
+    "typescript": "^5.8.2",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "minimatch": "^11.0.28",
+    "zod": "^4.6.7",
+    "@factory/droid-sdk": {
+      "zod": "file:./vendor/zod-v3-compat-0.1.0.tgz",
+      "@modelcontextprotocol/sdk": {
+        "zod": "^4.6.7"
+      }
+    },
+    "droid-sdk-exec": {
+      "zod": "file:./vendor/zod-v3-compat-0.1.0.tgz"
+    }
+  },
+  "allowScripts": {
+    "bufferutil@4.3.0": true,
+    "cbor-extract@2.2.3": true,
+    "esbuild@0.28.2": true,
+    "utf-8-validate@6.2.0": true
+  }
+}

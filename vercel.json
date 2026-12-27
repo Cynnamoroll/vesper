@@ -1,0 +1,32 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "web": {
+      "root": ".",
+      "framework": "nextjs",
+      "installCommand": "env -u npm_config_cache-dir npm ci",
+      "buildCommand": "env -u npm_config_cache-dir sh -c 'npm run build --workspace=@vesper/harness-droid && npm run build --workspace=@vesper/eve-extension-droid && npm run build --workspace=@vesper/swarm-status-bridge && npm run build --workspace=@vesper/demo'",
+      "outputDirectory": "apps/demo/.next"
+    },
+    "eve": {
+      "root": "apps/demo",
+      "framework": "eve",
+      "installCommand": "env -u npm_config_cache-dir npm ci --prefix=../..",
+      "buildCommand": "env -u npm_config_cache-dir sh -c 'npm run build --prefix=../.. --workspace=@vesper/harness-droid && npm run build --prefix=../.. --workspace=@vesper/eve-extension-droid && npx eve build'",
+      "outputDirectory": ".vercel/output"
+    }
+  },
+  "rewrites": [
+    { "source": "/eve/v1/(.*)", "destination": { "service": "eve" } },
+    { "source": "/(.*)", "destination": { "service": "web" } }
+  ],
+  "headers": [
+    {
+      "source": "/api/webhooks/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store" },
+        { "key": "X-Vesper-Tracing", "value": "sample-100-percent-eve-v1-workflow" }
+      ]
+    }
+  ]
+}

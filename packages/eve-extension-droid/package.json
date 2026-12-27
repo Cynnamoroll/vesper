@@ -1,0 +1,57 @@
+{
+  "name": "@vesper/eve-extension-droid",
+  "version": "0.1.0",
+  "description": "Factory Droid extension for Vercel eve 1.0 with durable workflow tools, sandbox lifecycle handling, and evals",
+  "type": "module",
+  "main": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "eve": {
+    "extension": {
+      "source": "./extension",
+      "dist": "./dist/eve"
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "workflow": "./dist/eve/extension.mjs",
+      "default": "./dist/index.mjs"
+    },
+    "./tools": {
+      "types": "./dist/tools/index.d.ts",
+      "default": "./dist/tools/index.mjs"
+    },
+    "./runtime": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/src/index.js"
+    },
+    "./extension": {
+      "types": "./dist/extension/extension.d.ts",
+      "import": "./dist/extension/extension.js"
+    },
+    "./sandbox": {
+      "types": "./dist/src/sandbox.d.ts",
+      "import": "./dist/src/sandbox.js"
+    }
+  },
+  "files": [
+    "dist",
+    "extension",
+    "evals"
+  ],
+  "scripts": {
+    "build": "eve extension build && tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.typecheck.json --noEmit",
+    "test": "vitest run",
+    "lint": "tsc -p tsconfig.typecheck.json --noEmit"
+  },
+  "dependencies": {
+    "@factory/droid-sdk": "^0.12.0",
+    "@vercel/queue": "^0.12.1",
+    "@vesper/harness-droid": "*",
+    "@workflow/world-local": "5.7.3",
+    "@workflow/world-vercel": "5.13.2",
+    "eve": "1.28.0",
+    "zod": "^4.6.7"
+  }
+}

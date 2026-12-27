@@ -1,0 +1,12 @@
+node_modules
+dist
+.next
+.turbo
+.eve
+.env
+.env.local
+coverage
+*.log
+.vesper-demo-state
+.e2e
+*.tsbuildinfo

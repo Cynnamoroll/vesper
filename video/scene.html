@@ -1,0 +1,3032 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=1920, initial-scale=1" />
+  <title>Vesper — 60fps Launch Film</title>
+  <style>
+    @font-face {
+      font-family: 'Geist';
+      src: url('/fonts/geist-latin.woff2') format('woff2');
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Geist Mono';
+      src: url('/fonts/geist-mono-latin.woff2') format('woff2');
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg-black: #000000;
+      --factory-ember: #ff6b2b;
+      --factory-orange: #ee6018;
+      --vercel-emerald: #10b981;
+      --emerald-bright: #34d399;
+      --amber: #f59e0b;
+      --sky: #38bdf8;
+      --violet: #a78bfa;
+      --text-white: #ffffff;
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --font-sans: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Liberation Sans', sans-serif;
+      --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #000000;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Master 1920x1080 Stage */
+    #stage {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      background: #000000;
+      overflow: hidden;
+    }
+
+    /* =========================================================================
+       GLOBAL ATMOSPHERE: VOLUMETRIC SPOTLIGHT, RIM ORBS, 3D PERSPECTIVE GRID
+    ========================================================================= */
+    #volumetric-cone {
+      position: absolute;
+      top: -140px;
+      left: 50%;
+      width: 1800px;
+      height: 1120px;
+      transform: translateX(-50%);
+      background: conic-gradient(
+        from 180deg at 50% 0%,
+        transparent 132deg,
+        rgba(255, 255, 255, 0.02) 150deg,
+        rgba(255, 255, 255, 0.11) 180deg,
+        rgba(255, 255, 255, 0.02) 210deg,
+        transparent 228deg
+      );
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.4) 65%, transparent 100%);
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.4) 65%, transparent 100%);
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.7;
+    }
+
+    #ambient-orb-1,
+    #ambient-orb-2 {
+      position: absolute;
+      pointer-events: none;
+      z-index: 2;
+      will-change: transform, opacity;
+    }
+
+    #ambient-orb-1 {
+      width: 1600px;
+      height: 1120px;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    #ambient-orb-2 {
+      width: 1300px;
+      height: 980px;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    /* Rushing 3D Perspective Floor / Horizon Grid */
+    #persp-grid-wrap {
+      position: absolute;
+      inset: 0;
+      perspective: 760px;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    #persp-grid-plane {
+      position: absolute;
+      left: -40%;
+      width: 180%;
+      top: 44%;
+      height: 110%;
+      transform-origin: 50% 0%;
+      transform: rotateX(75deg);
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.16) 1px, transparent 1px);
+      background-size: 96px 96px;
+      -webkit-mask-image: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) 0%,
+        rgba(0, 0, 0, 0.9) 28%,
+        rgba(0, 0, 0, 0.55) 70%,
+        rgba(0, 0, 0, 0) 100%
+      );
+      mask-image: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) 0%,
+        rgba(0, 0, 0, 0.9) 28%,
+        rgba(0, 0, 0, 0.55) 70%,
+        rgba(0, 0, 0, 0) 100%
+      );
+    }
+
+    /* Subtle horizon hairline */
+    #horizon-glow {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 2px;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.08) 20%,
+        rgba(255, 255, 255, 0.35) 50%,
+        rgba(255, 255, 255, 0.08) 80%,
+        transparent 100%
+      );
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0;
+    }
+
+    /* Global transition flash wipe */
+    #flash-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 70%);
+      pointer-events: none;
+      z-index: 95;
+      opacity: 0;
+    }
+
+    /* Official white Factory rosette <img> */
+    .factory-rosette-img {
+      display: block;
+      object-fit: contain;
+      filter: brightness(0) invert(1);
+      user-select: none;
+    }
+
+    /* Top-left kinetic beat tag */
+    #beat-tag {
+      position: absolute;
+      top: 30px;
+      left: 48px;
+      z-index: 75;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 18px 8px 10px;
+      border-radius: 999px;
+      background: rgba(8, 8, 10, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #beat-tag-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #000000;
+      background: #ffffff;
+    }
+
+    #beat-tag-num.ember {
+      background: var(--factory-ember);
+      color: #000000;
+    }
+
+    #beat-tag-num.emerald {
+      background: var(--vercel-emerald);
+      color: #000000;
+    }
+
+    #beat-tag-label {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    /* Bottom razor progress bar */
+    .progress-bar-track {
+      position: absolute;
+      left: 48px;
+      right: 48px;
+      bottom: 18px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.09);
+      border-radius: 2px;
+      overflow: hidden;
+      z-index: 85;
+    }
+
+    #progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--factory-ember) 0%, #ffffff 55%, var(--vercel-emerald) 100%);
+    }
+
+    /* Scene wrapper */
+    .scene {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      visibility: hidden;
+      z-index: 20;
+    }
+
+    /* Full-bleed 3D Perspective Stage */
+    .stage-3d {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 26px;
+      perspective: 2200px;
+      transform-style: preserve-3d;
+    }
+
+    .rig-3d {
+      position: relative;
+      transform-style: preserve-3d;
+      will-change: transform, filter;
+    }
+
+    /* Diagonal Specular Glass Sheen Overlay */
+    .glass-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 55;
+      overflow: hidden;
+      border-radius: inherit;
+    }
+
+    .glass-sheen-bar {
+      position: absolute;
+      top: -40%;
+      left: -60%;
+      width: 48%;
+      height: 180%;
+      background: linear-gradient(
+        105deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.05) 36%,
+        rgba(255, 255, 255, 0.24) 50%,
+        rgba(255, 255, 255, 0.05) 64%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: skewX(-18deg) translateX(0%);
+      mix-blend-mode: screen;
+      opacity: 0;
+    }
+
+    /* =========================================================================
+       COLD OPEN (0.0s - 4.0s): KINETIC WORD SLAMS
+    ========================================================================= */
+    #cold-open {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .co-card {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      will-change: transform, opacity, filter;
+    }
+
+    .co-mark-ring {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      border-radius: 28px;
+      background: rgba(14, 14, 18, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 0 80px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 30px;
+    }
+
+    .co-mark-ring.ember {
+      border-color: rgba(255, 107, 43, 0.55);
+      box-shadow: 0 0 90px rgba(255, 107, 43, 0.34), inset 0 1px 0 rgba(255, 180, 140, 0.35);
+    }
+
+    .co-mark-ring.emerald {
+      border-color: rgba(16, 185, 129, 0.5);
+      box-shadow: 0 0 90px rgba(16, 185, 129, 0.3), inset 0 1px 0 rgba(167, 243, 208, 0.35);
+    }
+
+    .co-burst-ring {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.75);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .co-slam-word {
+      font-size: 136px;
+      font-weight: 700;
+      letter-spacing: -0.048em;
+      line-height: 0.96;
+      color: #ffffff;
+      text-align: center;
+      text-shadow: 0 16px 64px rgba(0, 0, 0, 0.8);
+    }
+
+    .co-slam-sub {
+      margin-top: 22px;
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.62);
+    }
+
+    /* 3.0s - 4.0s Hero Emblem + Introducing Vesper */
+    .co-emblem-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 28px;
+      padding: 18px 34px;
+      border-radius: 999px;
+      background: rgba(12, 12, 15, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow:
+        0 24px 80px rgba(0, 0, 0, 0.85),
+        0 0 80px rgba(255, 255, 255, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.26);
+      margin-bottom: 38px;
+    }
+
+    .co-emblem-sep {
+      width: 1px;
+      height: 28px;
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .co-intro-title {
+      font-size: 126px;
+      font-weight: 700;
+      letter-spacing: -0.05em;
+      line-height: 1.02;
+      background: linear-gradient(
+        108deg,
+        #b8b8c2 0%,
+        #ffffff 36%,
+        #ffffff 47%,
+        #ff9a6c 50%,
+        #ffffff 53%,
+        #ffffff 64%,
+        #a8a8b3 100%
+      );
+      background-size: 240% 100%;
+      background-position: 120% 0%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      padding: 4px 12px;
+    }
+
+    .co-intro-tagline {
+      margin-top: 18px;
+      font-size: 24px;
+      font-weight: 400;
+      letter-spacing: -0.015em;
+      color: #a1a1aa;
+    }
+
+    /* =========================================================================
+       BEAT 1 (4.0s - 10.5s): REAL FACTORY DESKTOP (VERIFIED OVERLAYS PRESERVED)
+    ========================================================================= */
+    #b2-shell {
+      position: relative;
+      height: 856px;
+      aspect-ratio: 2832 / 1820;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 44px 120px rgba(0, 0, 0, 0.92),
+        0 0 0 1px rgba(255, 255, 255, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      background: #111111;
+    }
+
+    .b2-shell-img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      user-select: none;
+    }
+
+    /* Overlay 1: Left Workstreams Sidebar (ONLY vesper, NO green dot) */
+    .b2-ov-workstreams {
+      position: absolute;
+      left: 0.7%;
+      top: 23.0%;
+      width: 16.8%;
+    }
+
+    .b2-ws-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: #1e1e1e;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      color: #f4f4f5;
+      letter-spacing: -0.01em;
+    }
+
+    .b2-ws-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    /* Overlay 2: Center Orchestrator Chat (Authentic Factory Desktop prose layout) */
+    .b2-ov-chat {
+      position: absolute;
+      left: 19.6%;
+      top: 9.2%;
+      width: 47.6%;
+      height: 76.0%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 4px 2px 8px;
+    }
+
+    .b2-user-bubble {
+      align-self: flex-end;
+      max-width: 84%;
+      background: #1c1c1c;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.48;
+      color: #f4f4f5;
+      letter-spacing: -0.006em;
+    }
+
+    .b2-orch-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .b2-orch-head-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .b2-orch-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      color: #f4f4f5;
+      letter-spacing: -0.01em;
+    }
+
+    .b2-orch-activity-sub {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: #71717a;
+      padding-left: 21px;
+    }
+
+    .b2-prose {
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #e4e4e7;
+      letter-spacing: -0.005em;
+    }
+
+    .b2-prose code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #f4f4f5;
+    }
+
+    .b2-activity-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: #8e8e93;
+    }
+
+    .b2-activity-inline code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #a1a1aa;
+    }
+
+    #b2-followup-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 4px;
+      opacity: 0;
+    }
+
+    /* Overlay 3: Real Bottom Composer Input Slot */
+    .b2-ov-composer {
+      position: absolute;
+      left: 20.4%;
+      top: 88.2%;
+      width: 46.0%;
+      height: 3.6%;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.25;
+      white-space: pre;
+    }
+
+    #b2-composer-flash {
+      position: absolute;
+      left: 19.3%;
+      top: 86.2%;
+      width: 48.0%;
+      height: 11.4%;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255, 107, 43, 0.9);
+      background: rgba(255, 107, 43, 0.14);
+      box-shadow: 0 0 36px rgba(255, 107, 43, 0.45);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 25;
+    }
+
+    .b2-composer-placeholder {
+      color: #71717a;
+      font-family: var(--font-sans);
+      font-size: 13px;
+    }
+
+    #b2-typed-text {
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    #b2-caret {
+      display: inline-block;
+      width: 2px;
+      height: 15px;
+      background: var(--factory-ember);
+      margin-left: 1.5px;
+      vertical-align: middle;
+      border-radius: 1px;
+      box-shadow: 0 0 8px rgba(255, 107, 43, 0.8);
+    }
+
+    /* Overlay 4: Right Tasks Pane (Compact grouped status rows) */
+    .b2-ov-tasks {
+      position: absolute;
+      left: 69.6%;
+      top: 14.0%;
+      width: 29.0%;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .b2-task-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .b2-task-group-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #e4e4e7;
+      padding: 0 2px;
+    }
+
+    .b2-task-group-count {
+      font-size: 12px;
+      color: #71717a;
+      font-weight: 400;
+    }
+
+    .b2-task-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: #18181b;
+      border: 1px solid #242424;
+      min-width: 0;
+    }
+
+    .b2-task-id {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: #71717a;
+      flex-shrink: 0;
+    }
+
+    .b2-task-title {
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      color: #e4e4e7;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .b2-task-sub-inline {
+      color: #38bdf8;
+      font-weight: 500;
+    }
+
+    /* =========================================================================
+       KINETIC INTERSTITIAL (10.5s - 11.7s)
+    ========================================================================= */
+    #interstitial {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000000;
+      z-index: 35;
+    }
+
+    #int-streak {
+      position: absolute;
+      left: -20%;
+      top: 50%;
+      width: 140%;
+      height: 3px;
+      transform: translateY(-50%);
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.15) 20%,
+        rgba(255, 255, 255, 0.95) 50%,
+        rgba(255, 255, 255, 0.15) 80%,
+        transparent 100%
+      );
+      filter: blur(1px);
+      box-shadow: 0 0 40px rgba(255, 255, 255, 0.7);
+      opacity: 0;
+    }
+
+    .int-word {
+      position: absolute;
+      font-size: 124px;
+      font-weight: 700;
+      letter-spacing: -0.048em;
+      line-height: 1;
+      color: #ffffff;
+      text-align: center;
+      white-space: nowrap;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    /* =========================================================================
+       BEATS 2 & 3 (11.7s - 25.4s): REAL /demo PLAYWRIGHT CAPTURES (1440 x 864)
+    ========================================================================= */
+    .demo-frame {
+      position: relative;
+      width: 1440px;
+      height: 864px;
+      aspect-ratio: 1600 / 960;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      overflow: hidden;
+      background: #000000;
+      box-shadow:
+        0 44px 120px rgba(0, 0, 0, 0.92),
+        0 0 0 1px rgba(255, 255, 255, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    .demo-zoom-layer {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .demo-shot {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      user-select: none;
+    }
+
+    /* Emerald rim flash inside demo-frame on Approve Once hit */
+    #b3-emerald-rim {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      border: 2px solid rgba(16, 185, 129, 0.95);
+      box-shadow: inset 0 0 80px rgba(16, 185, 129, 0.32);
+      pointer-events: none;
+      z-index: 56;
+      opacity: 0;
+    }
+
+    /* Custom crisp white SVG pointer + shockwave click ripples inside 1440x864 % coords */
+    .demo-pointer {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 28px;
+      height: 28px;
+      pointer-events: none;
+      z-index: 45;
+      opacity: 0;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.85));
+      transform-origin: 4px 3px;
+      will-change: transform, opacity;
+    }
+
+    .demo-ripple-anchor {
+      position: absolute;
+      pointer-events: none;
+      z-index: 40;
+      width: 0;
+      height: 0;
+    }
+
+    .demo-ripple-ring {
+      position: absolute;
+      left: 0;
+      top: 0;
+      border-radius: 50%;
+      border: 2.5px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.55);
+      transform: translate(-50%, -50%);
+      opacity: 0;
+    }
+
+    .demo-ripple-ring.emerald {
+      border: 3px solid rgba(52, 211, 153, 0.98);
+      box-shadow: 0 0 28px rgba(16, 185, 129, 0.85), inset 0 0 16px rgba(52, 211, 153, 0.35);
+    }
+
+    /* Vertical waterfall glint inside Beat 3 Trace Drawer (glowing emerald/sky scanline) */
+    #b4-trace-glint {
+      position: absolute;
+      left: 73.2%;
+      width: 25.8%;
+      top: 12%;
+      height: 74px;
+      background: linear-gradient(
+        to bottom,
+        rgba(56, 189, 248, 0) 0%,
+        rgba(56, 189, 248, 0.24) 36%,
+        rgba(52, 211, 153, 0.34) 47%,
+        rgba(255, 255, 255, 0.44) 50%,
+        rgba(52, 211, 153, 0.32) 54%,
+        rgba(56, 189, 248, 0.22) 66%,
+        rgba(16, 185, 129, 0) 100%
+      );
+      pointer-events: none;
+      z-index: 36;
+      opacity: 0;
+      mix-blend-mode: screen;
+    }
+
+    /* Left-side floating kinetic caption during Beat 3 Trace 3D swing */
+    #b4-left-vignette {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 820px;
+      background: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.95) 0%,
+        rgba(0, 0, 0, 0.86) 56%,
+        rgba(0, 0, 0, 0) 100%
+      );
+      pointer-events: none;
+      z-index: 58;
+      opacity: 0;
+    }
+
+    #b4-kinetic-caption {
+      position: absolute;
+      left: 68px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 580px;
+      z-index: 62;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .b4-cap-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      color: #6ee7b7;
+      margin-bottom: 22px;
+    }
+
+    .b4-cap-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald-bright);
+      box-shadow: 0 0 12px var(--emerald-bright);
+    }
+
+    .b4-cap-title {
+      font-size: 86px;
+      font-weight: 700;
+      letter-spacing: -0.048em;
+      line-height: 0.96;
+      color: #ffffff;
+      text-shadow: 0 12px 48px rgba(0, 0, 0, 0.9);
+    }
+
+    .b4-cap-sub {
+      margin-top: 22px;
+      font-size: 25px;
+      font-weight: 400;
+      line-height: 1.38;
+      letter-spacing: -0.015em;
+      color: #d4d4d8;
+    }
+
+    /* =========================================================================
+       BEAT 4 (36.0s - 42.0s): REAL / SITE FLYOVER + @vesper/* MONOREPO PILLS
+    ========================================================================= */
+    #beat4 {
+      z-index: 26;
+    }
+
+    #b4-headline-wrap {
+      position: absolute;
+      top: 66px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      z-index: 48;
+      pointer-events: none;
+    }
+
+    #b4-headline {
+      font-size: 62px;
+      font-weight: 700;
+      letter-spacing: -0.045em;
+      line-height: 1.02;
+      text-align: center;
+      white-space: nowrap;
+      background: linear-gradient(
+        108deg,
+        #b8b8c2 0%,
+        #ffffff 36%,
+        #ffffff 47%,
+        #ff9a6c 50%,
+        #ffffff 53%,
+        #ffffff 64%,
+        #a8a8b3 100%
+      );
+      background-size: 240% 100%;
+      background-position: 120% 0%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      padding: 2px 12px;
+      text-shadow: 0 12px 48px rgba(0, 0, 0, 0.85);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    #b4-site-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 22px;
+      padding-bottom: 42px;
+      perspective: 2200px;
+      transform-style: preserve-3d;
+    }
+
+    .b4-site-window {
+      position: relative;
+      width: 1080px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #000000;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow:
+        0 44px 120px rgba(0, 0, 0, 0.94),
+        0 0 80px rgba(255, 255, 255, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .b4-site-bar {
+      height: 38px;
+      background: #0d0d11;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .b4-site-url {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 22px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: #a1a1aa;
+      letter-spacing: 0.02em;
+    }
+
+    .b4-site-url-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald-bright);
+      box-shadow: 0 0 8px var(--emerald-bright);
+    }
+
+    .b4-site-viewport {
+      position: relative;
+      width: 1080px;
+      height: 648px;
+      background: #000000;
+      overflow: hidden;
+    }
+
+    .b4-site-img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      user-select: none;
+    }
+
+    #b4-site-rim {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      box-shadow: inset 0 0 56px rgba(255, 255, 255, 0.09);
+      pointer-events: none;
+      z-index: 54;
+      opacity: 0;
+    }
+
+    #b4-pills-dock {
+      position: absolute;
+      left: 48px;
+      right: 48px;
+      bottom: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      z-index: 52;
+      pointer-events: none;
+    }
+
+    .b4-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      padding: 14px 22px;
+      border-radius: 999px;
+      background: rgba(9, 9, 13, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(14px);
+      box-shadow:
+        0 18px 46px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      white-space: nowrap;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .b4-pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.75);
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       FINALE (42.0s - 48.0s): 3D SELF-HOST TERMINAL -> HERO LOCKUP
+    ========================================================================= */
+    #finale {
+      z-index: 30;
+    }
+
+    .b5-terminal {
+      position: relative;
+      width: 1180px;
+      border-radius: 16px;
+      background: #08080b;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow:
+        0 48px 130px rgba(0, 0, 0, 0.95),
+        0 0 80px rgba(16, 185, 129, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      overflow: hidden;
+    }
+
+    .b5-term-bar {
+      height: 52px;
+      background: #101015;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mac-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mac-dots span {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+
+    .mac-dots .r { background: #ff5f57; opacity: 0.85; }
+    .mac-dots .y { background: #febc2e; opacity: 0.85; }
+    .mac-dots .g { background: #28c840; opacity: 0.85; }
+
+    .b5-term-title {
+      font-size: 14px;
+      color: #a1a1aa;
+      letter-spacing: 0.02em;
+    }
+
+    .b5-term-body {
+      padding: 36px 42px 42px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .b5-cmd-line {
+      font-size: 28px;
+      line-height: 1.32;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      min-height: 38px;
+      white-space: pre;
+    }
+
+    .b5-prompt {
+      color: var(--factory-ember);
+      font-weight: 700;
+      margin-right: 16px;
+    }
+
+    .b5-term-caret {
+      display: inline-block;
+      width: 11px;
+      height: 28px;
+      background: #ffffff;
+      margin-left: 4px;
+      border-radius: 2px;
+    }
+
+    .b5-checks {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .b5-check-item {
+      padding: 18px 22px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.06);
+      border: 1px solid rgba(52, 211, 153, 0.42);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      opacity: 0;
+    }
+
+    .b5-check-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 18.5px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .b5-check-left span {
+      letter-spacing: 0.025em;
+      color: #ffffff;
+    }
+
+    .b5-check-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1.5px solid var(--emerald-bright);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.45);
+    }
+
+    .b5-check-sub {
+      font-size: 13.5px;
+      color: #6ee7b7;
+    }
+
+    /* Final Vesper Hero Lockup (27.8s - 30.0s) */
+    #b5-outro {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 45;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .b5-outro-mark {
+      width: 132px;
+      height: 132px;
+      border-radius: 32px;
+      background: #0a0a0d;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      box-shadow:
+        0 0 110px rgba(255, 255, 255, 0.22),
+        0 0 48px rgba(255, 107, 43, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 28px;
+    }
+
+    .b5-outro-wordmark {
+      font-size: 104px;
+      font-weight: 700;
+      letter-spacing: -0.05em;
+      line-height: 0.98;
+      background: linear-gradient(
+        108deg,
+        #c4c4cc 0%,
+        #ffffff 36%,
+        #ffffff 48%,
+        #a7f3d0 50%,
+        #ffffff 52%,
+        #ffffff 66%,
+        #b8b8c2 100%
+      );
+      background-size: 240% 100%;
+      background-position: 120% 0%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      padding: 4px 12px;
+    }
+
+    .b5-outro-collab {
+      margin-top: 28px;
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 26px;
+      border-radius: 999px;
+      background: rgba(14, 14, 18, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      font-size: 20px;
+      font-weight: 500;
+      color: #f4f4f5;
+      letter-spacing: -0.015em;
+    }
+
+    .b5-collab-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .b5-collab-x {
+      color: rgba(255, 255, 255, 0.36);
+      font-size: 20px;
+      font-weight: 400;
+    }
+
+    .b5-outro-cta {
+      margin-top: 26px;
+      font-size: 24px;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      color: #ffffff;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <!-- Reusable SVG Icon Definitions -->
+    <svg width="0" height="0" style="position:absolute">
+      <defs>
+        <!-- 4-point VesperMark -->
+        <g id="icon-vesper">
+          <path
+            d="M15.4 5.1 A7.8 7.8 0 0 1 18.9 8.6 M18.9 15.4 A7.8 7.8 0 0 1 15.4 18.9 M8.6 18.9 A7.8 7.8 0 0 1 5.1 15.4 M5.1 8.6 A7.8 7.8 0 0 1 8.6 5.1"
+            stroke="#ffffff"
+            stroke-opacity="0.45"
+            stroke-width="1.35"
+            stroke-linecap="square"
+            fill="none"
+          />
+          <path
+            fill-rule="evenodd"
+            clip-rule="evenodd"
+            d="M12 1.5L14.35 9.65L22.5 12L14.35 14.35L12 22.5L9.65 14.35L1.5 12L9.65 9.65L12 1.5ZM12 9.1L14.9 12L12 14.9L9.1 12L12 9.1Z"
+            fill="#ffffff"
+          />
+        </g>
+
+        <!-- Crisp Vercel Triangle -->
+        <g id="icon-vercel">
+          <path d="M12 3.2L22 20.4H2L12 3.2Z" fill="#ffffff" />
+        </g>
+
+        <!-- Git-fork Icon (Factory Desktop Workstream & Orchestrator) -->
+        <g id="icon-git-fork">
+          <circle cx="6.5" cy="6" r="2.2" stroke="currentColor" stroke-width="1.75" fill="none" />
+          <circle cx="17.5" cy="6" r="2.2" stroke="currentColor" stroke-width="1.75" fill="none" />
+          <circle cx="12" cy="18" r="2.2" stroke="currentColor" stroke-width="1.75" fill="none" />
+          <path d="M6.5 8.2V10.5C6.5 12.1 7.8 13 12 13C16.2 13 17.5 12.1 17.5 10.5V8.2M12 13V15.8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" fill="none" />
+        </g>
+
+        <!-- Subtle 3-dot cluster icon for Workstream row -->
+        <g id="icon-dots-3">
+          <circle cx="5" cy="12" r="1.5" fill="currentColor" />
+          <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+          <circle cx="19" cy="12" r="1.5" fill="currentColor" />
+        </g>
+
+        <!-- Compact Terminal icon for borderless activity line -->
+        <g id="icon-terminal">
+          <path d="M4.5 7.5L9 12L4.5 16.5M11.5 16.5H19.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+        </g>
+
+        <!-- Amber half-circle (In Progress task status) -->
+        <g id="icon-status-progress">
+          <circle cx="12" cy="12" r="8.2" stroke="#f59e0b" stroke-width="1.8" fill="none" />
+          <path d="M12 3.8A8.2 8.2 0 0 1 12 20.2Z" fill="#f59e0b" />
+        </g>
+
+        <!-- Sky/blue ring (In Review task status) -->
+        <g id="icon-status-review">
+          <circle cx="12" cy="12" r="8.2" stroke="#38bdf8" stroke-width="1.8" fill="none" />
+          <circle cx="12" cy="12" r="3.4" fill="#38bdf8" />
+        </g>
+
+        <!-- Violet #a78bfa circle-check (Done task status) -->
+        <g id="icon-status-done">
+          <circle cx="12" cy="12" r="8.5" fill="#a78bfa" />
+          <path d="M8.2 12.3L10.8 14.9L16 9.5" stroke="#111113" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+        </g>
+
+        <!-- Emerald Checkmark -->
+        <g id="icon-check">
+          <path d="M5.5 12.5L10 17L18.5 7.5" stroke="#34d399" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+        </g>
+
+        <!-- Crisp White Pointer Cursor -->
+        <g id="icon-pointer">
+          <path
+            d="M4.5 3L24 13.8L15.1 16.4L11.6 25L4.5 3Z"
+            fill="#ffffff"
+            stroke="#000000"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          />
+        </g>
+      </defs>
+    </svg>
+
+    <!-- Global Volumetric Lighting & 3D Perspective Floor Grid -->
+    <div id="volumetric-cone"></div>
+    <div id="ambient-orb-1"></div>
+    <div id="ambient-orb-2"></div>
+    <div id="persp-grid-wrap">
+      <div id="persp-grid-plane"></div>
+    </div>
+    <div id="horizon-glow"></div>
+
+    <!-- Top-Left Kinetic Beat Tag -->
+    <div id="beat-tag">
+      <span id="beat-tag-num">01</span>
+      <span id="beat-tag-label">FACTORY DESKTOP</span>
+    </div>
+
+    <!-- =======================================================================
+         0.0s - 4.0s: EXPLOSIVE COLD OPEN (KINETIC WORD SLAMS)
+    ======================================================================= -->
+    <section class="scene" id="cold-open">
+      <!-- 0.0s - 1.0s: FACTORY DROID. -->
+      <div class="co-card" id="co-1">
+        <div class="co-mark-ring ember" id="co-1-mark">
+          <div class="co-burst-ring" id="co-1-burst"></div>
+          <img
+            id="co-1-rosette"
+            class="factory-rosette-img"
+            src="/assets/factory-logo.svg"
+            alt="Factory"
+            width="64"
+            height="64"
+          />
+        </div>
+        <div class="co-slam-word" id="co-1-word">FACTORY DROID.</div>
+        <div class="co-slam-sub" id="co-1-sub">AUTONOMOUS SOFTWARE ENGINEERING</div>
+      </div>
+
+      <!-- 1.0s - 2.0s: NOW DURABLE. -->
+      <div class="co-card" id="co-2">
+        <div class="co-mark-ring" id="co-2-mark">
+          <div class="co-burst-ring" id="co-2-burst"></div>
+          <svg id="co-2-vesper" width="70" height="70" viewBox="0 0 24 24">
+            <use href="#icon-vesper" />
+          </svg>
+        </div>
+        <div class="co-slam-word" id="co-2-word">NOW DURABLE.</div>
+        <div class="co-slam-sub" id="co-2-sub">PAUSE · APPROVE · RESUME ANYWHERE</div>
+      </div>
+
+      <!-- 2.0s - 3.0s: ON VERCEL. -->
+      <div class="co-card" id="co-3">
+        <div class="co-mark-ring emerald" id="co-3-mark">
+          <div class="co-burst-ring" id="co-3-burst"></div>
+          <svg id="co-3-vercel" width="60" height="60" viewBox="0 0 24 24">
+            <use href="#icon-vercel" />
+          </svg>
+        </div>
+        <div class="co-slam-word" id="co-3-word">ON VERCEL.</div>
+        <div class="co-slam-sub" id="co-3-sub">SANDBOXES · WORKFLOWS · AGENT RUNS</div>
+      </div>
+
+      <!-- 3.0s - 4.0s: HERO EMBLEM + Introducing Vesper. -->
+      <div class="co-card" id="co-4">
+        <div class="co-emblem-bar" id="co-4-emblem">
+          <img
+            class="factory-rosette-img"
+            src="/assets/factory-logo.svg"
+            alt="Factory"
+            width="38"
+            height="38"
+          />
+          <span class="co-emblem-sep"></span>
+          <svg id="co-4-vesper" width="44" height="44" viewBox="0 0 24 24">
+            <use href="#icon-vesper" />
+          </svg>
+          <span class="co-emblem-sep"></span>
+          <svg width="34" height="34" viewBox="0 0 24 24">
+            <use href="#icon-vercel" />
+          </svg>
+        </div>
+        <div class="co-intro-title" id="co-4-title">Introducing Vesper.</div>
+        <div class="co-intro-tagline" id="co-4-tag">Durable Factory Droid on Vercel eve 1.0</div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         4.0s - 10.5s: BEAT 1 — REAL FACTORY DESKTOP (3D HERO -> MACRO COMPOSER)
+    ======================================================================= -->
+    <section class="scene" id="beat1">
+      <div class="stage-3d">
+        <div class="rig-3d" id="b2-rig">
+          <div id="b2-shell">
+            <img
+              class="b2-shell-img"
+              src="/assets/factory-desktop-shell.png"
+              alt="Factory Desktop"
+            />
+
+            <!-- 1. Left Workstreams Sidebar (ONLY vesper, NO green dot) -->
+            <div class="b2-ov-workstreams">
+              <div class="b2-ws-row">
+                <span class="b2-ws-left">
+                  <svg width="14" height="14" viewBox="0 0 24 24" style="color:#a1a1aa;flex-shrink:0;">
+                    <use href="#icon-git-fork" />
+                  </svg>
+                  <span>vesper</span>
+                </span>
+                <svg width="14" height="14" viewBox="0 0 24 24" style="color:#71717a;flex-shrink:0;">
+                  <use href="#icon-dots-3" />
+                </svg>
+              </div>
+            </div>
+
+            <!-- 2. Center Orchestrator Chat -->
+            <div class="b2-ov-chat">
+              <div class="b2-user-bubble" id="b2-user-1">
+                Fix the failing Vercel preview deployment, then hand off the preview migration to Vercel eve.
+              </div>
+
+              <div class="b2-orch-block" id="b2-orch-1">
+                <div class="b2-orch-head-group">
+                  <div class="b2-orch-title">
+                    <svg width="14" height="14" viewBox="0 0 24 24" style="color:#a1a1aa;flex-shrink:0;">
+                      <use href="#icon-git-fork" />
+                    </svg>
+                    <span>Orchestrator</span>
+                  </div>
+                  <div class="b2-orch-activity-sub">Activity · 3 events</div>
+                </div>
+
+                <p class="b2-prose" id="b2-prose-1">
+                  Isolated the OAuth PKCE callback race in <code>src/auth/pkce.ts</code> and verified all 14 tests pass locally.
+                </p>
+
+                <div class="b2-activity-inline" id="b2-activity-line">
+                  <svg width="13" height="13" viewBox="0 0 24 24" style="color:#71717a;flex-shrink:0;">
+                    <use href="#icon-terminal" />
+                  </svg>
+                  <span>Ran 2 commands, read 2 files, and edited <code>src/auth/pkce.ts</code></span>
+                </div>
+
+                <p class="b2-prose" id="b2-prose-2">
+                  The preview database migration exceeds the <code>medium</code> autonomy ceiling. Run <code>/handoff-to-eve</code> to hand off durable approval and rollout to Vercel.
+                </p>
+              </div>
+
+              <!-- Submitted follow-up + Orchestrator handoff confirmation (8.8s+) -->
+              <div id="b2-followup-wrap">
+                <div class="b2-user-bubble">
+                  /handoff-to-eve "Apply preview migration"
+                </div>
+                <div class="b2-orch-block" id="b2-orch-2">
+                  <div class="b2-orch-title">
+                    <svg width="14" height="14" viewBox="0 0 24 24" style="color:#a1a1aa;flex-shrink:0;">
+                      <use href="#icon-git-fork" />
+                    </svg>
+                    <span>Orchestrator</span>
+                  </div>
+                  <p class="b2-prose">
+                    Handed off to Vercel eve (<code>AGENTS.md</code> and skills preserved). Open Vesper to approve.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Composer Submit Flash Highlight -->
+            <div id="b2-composer-flash"></div>
+
+            <!-- 3. Real Bottom Composer Input Slot -->
+            <div class="b2-ov-composer">
+              <span class="b2-composer-placeholder" id="b2-composer-placeholder">Send follow-up · Ctrl+Enter to queue for later</span>
+              <span id="b2-typed-text"></span><span id="b2-caret"></span>
+            </div>
+
+            <!-- 4. Right Tasks Pane (Compact grouped status rows) -->
+            <div class="b2-ov-tasks">
+              <div class="b2-task-group">
+                <div class="b2-task-group-head">
+                  <svg width="14" height="14" viewBox="0 0 24 24" style="flex-shrink:0;">
+                    <use id="b2-t2-icon-use" href="#icon-status-progress" />
+                  </svg>
+                  <span id="b2-t2-group-label">In Progress</span>
+                  <span class="b2-task-group-count">1</span>
+                </div>
+                <div class="b2-task-row" id="b2-t2-row">
+                  <span class="b2-task-id">TASK-2</span>
+                  <span class="b2-task-title" id="b2-t2-title">Durable preview rollout</span>
+                </div>
+              </div>
+
+              <div class="b2-task-group">
+                <div class="b2-task-group-head">
+                  <svg width="14" height="14" viewBox="0 0 24 24" style="flex-shrink:0;">
+                    <use href="#icon-status-done" />
+                  </svg>
+                  <span>Done</span>
+                  <span class="b2-task-group-count">1</span>
+                </div>
+                <div class="b2-task-row">
+                  <span class="b2-task-id">TASK-1</span>
+                  <span class="b2-task-title">Fix OAuth PKCE callback race</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Diagonal Specular Glass Sheen -->
+            <div class="glass-sheen">
+              <div class="glass-sheen-bar" id="b2-sheen"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         10.5s - 11.7s: KINETIC HYPE INTERSTITIAL
+    ======================================================================= -->
+    <section class="scene" id="interstitial">
+      <div id="int-streak"></div>
+      <div class="int-word" id="int-word-1">HANDED OFF.</div>
+      <div class="int-word" id="int-word-2">APPROVE ANYWHERE.</div>
+    </section>
+
+    <!-- =======================================================================
+         11.7s - 25.4s: BEAT 2 (VESPER WORKBENCH) + BEAT 3 (AGENT RUNS TRACE)
+         Shared seamless 3D rig so 20.2s transition has ZERO cut flicker!
+    ======================================================================= -->
+    <section class="scene" id="beat-demo">
+      <div class="stage-3d">
+        <div class="rig-3d" id="demo-rig">
+          <div class="demo-frame" id="demo-frame">
+            <div class="demo-zoom-layer" id="demo-zoom">
+              <img class="demo-shot" id="demo-img-paused" src="/assets/demo-1-paused.png" alt="Vesper Paused Run" style="opacity:1;" />
+              <img class="demo-shot" id="demo-img-channels" src="/assets/demo-2-channels.png" alt="Vesper Channels Popover" style="opacity:0;" />
+              <img class="demo-shot" id="demo-img-approved" src="/assets/demo-3-approved.png" alt="Vesper Approved Run" style="opacity:0;" />
+              <img class="demo-shot" id="demo-img-trace" src="/assets/demo-4-trace.png" alt="Vesper Agent Runs Trace Drawer" style="opacity:0;" />
+
+              <!-- Vertical Spotlight Glint over 7 OTel Trace Spans -->
+              <div id="b4-trace-glint"></div>
+
+              <!-- Click ripple for # Slack ^ trigger (77.6%, 95.8%) -->
+              <div class="demo-ripple-anchor" style="left: 77.6%; top: 95.8%;">
+                <div class="demo-ripple-ring" id="r-ch-1"></div>
+                <div class="demo-ripple-ring" id="r-ch-2"></div>
+              </div>
+
+              <!-- Explosive double emerald-white shockwave for Approve Once (78.3%, 84.5%) -->
+              <div class="demo-ripple-anchor" style="left: 78.3%; top: 84.5%;">
+                <div class="demo-ripple-ring emerald" id="r-app-1"></div>
+                <div class="demo-ripple-ring" id="r-app-2"></div>
+              </div>
+
+              <!-- Click ripple for Inspect Trace 7 spans (70.2%, 10.3%) -->
+              <div class="demo-ripple-anchor" style="left: 70.2%; top: 10.3%;">
+                <div class="demo-ripple-ring" id="r-tr-1"></div>
+                <div class="demo-ripple-ring emerald" id="r-tr-2"></div>
+              </div>
+
+              <!-- Animated Crisp White SVG Pointer -->
+              <svg class="demo-pointer" id="demo-pointer" viewBox="0 0 28 28">
+                <use href="#icon-pointer" />
+              </svg>
+            </div>
+
+            <!-- Emerald Rim-Light Flash Overlay -->
+            <div id="b3-emerald-rim"></div>
+
+            <!-- Diagonal Specular Glass Sheen -->
+            <div class="glass-sheen">
+              <div class="glass-sheen-bar" id="demo-sheen"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Beat 3 Left Dark Vignette + Kinetic Floating Caption -->
+      <div id="b4-left-vignette"></div>
+      <div id="b4-kinetic-caption">
+        <div class="b4-cap-badge">
+          <span class="b4-cap-dot"></span>
+          <span>OTel · 7 / 7 SPANS · 100% SAMPLED</span>
+        </div>
+        <div class="b4-cap-title">100%<br />TRACED.</div>
+        <div class="b4-cap-sub">Every Droid turn &amp; tool call in Vercel Agent Runs.</div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         36.0s - 42.0s: BEAT 4 — REAL / SITE FLYOVER + @vesper/* MONOREPO PILLS
+    ======================================================================= -->
+    <section class="scene" id="beat4">
+      <div id="b4-headline-wrap">
+        <div id="b4-headline">BUILT FOR VERCEL + FACTORY.</div>
+      </div>
+
+      <div id="b4-site-stage">
+        <div class="rig-3d" id="b4-site-rig">
+          <div class="b4-site-window" id="b4-site-window">
+            <div class="b4-site-bar">
+              <div class="mac-dots">
+                <span class="r"></span><span class="y"></span><span class="g"></span>
+              </div>
+              <div class="b4-site-url">
+                <span class="b4-site-url-dot"></span>
+                <span>vesper.dev</span>
+              </div>
+              <div style="width:48px;"></div>
+            </div>
+
+            <div class="b4-site-viewport">
+              <img class="b4-site-img" src="/assets/site-home.png" alt="Vesper Launch Site" />
+            </div>
+
+            <div id="b4-site-rim"></div>
+
+            <div class="glass-sheen">
+              <div class="glass-sheen-bar" id="b4-site-sheen"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="b4-pills-dock">
+        <div class="b4-pill" id="b4-pill-0">
+          <span class="b4-pill-dot"></span>
+          <span>@vesper/harness-droid</span>
+        </div>
+        <div class="b4-pill" id="b4-pill-1">
+          <span class="b4-pill-dot"></span>
+          <span>@vesper/eve-extension-droid</span>
+        </div>
+        <div class="b4-pill" id="b4-pill-2">
+          <span class="b4-pill-dot"></span>
+          <span>@vesper/droid-plugin-vercel-eve</span>
+        </div>
+        <div class="b4-pill" id="b4-pill-3">
+          <span class="b4-pill-dot"></span>
+          <span>@vesper/swarm-status-bridge</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         42.0s - 48.0s: SELF-HOST FINALE & HERO LOCKUP
+    ======================================================================= -->
+    <section class="scene" id="finale">
+      <!-- 25.4s - 27.8s: 3D-tilted monochrome terminal -->
+      <div class="stage-3d" id="b5-term-stage">
+        <div class="rig-3d" id="b5-term-rig">
+          <div class="b5-terminal">
+            <div class="b5-term-bar">
+              <div class="mac-dots">
+                <span class="r"></span><span class="y"></span><span class="g"></span>
+              </div>
+              <div class="b5-term-title mono">vesper — self-host on vercel</div>
+              <div style="width:48px;"></div>
+            </div>
+
+            <div class="b5-term-body">
+              <div class="b5-cmd-line mono">
+                <span class="b5-prompt">$</span>
+                <span id="b5-cmd-1"></span><span class="b5-term-caret" id="b5-caret-1"></span>
+              </div>
+              <div class="b5-cmd-line mono" id="b5-line-2" style="opacity:0;">
+                <span class="b5-prompt">$</span>
+                <span id="b5-cmd-2"></span><span class="b5-term-caret" id="b5-caret-2"></span>
+              </div>
+
+              <div class="b5-checks">
+                <div class="b5-check-item" id="b5-chk-0">
+                  <div class="b5-check-left">
+                    <span class="b5-check-icon">
+                      <svg width="15" height="15" viewBox="0 0 24 24"><use href="#icon-check" /></svg>
+                    </span>
+                    <span>OIDC Verified</span>
+                  </div>
+                  <span class="b5-check-sub mono">0 static secrets</span>
+                </div>
+
+                <div class="b5-check-item" id="b5-chk-1">
+                  <div class="b5-check-left">
+                    <span class="b5-check-icon">
+                      <svg width="15" height="15" viewBox="0 0 24 24"><use href="#icon-check" /></svg>
+                    </span>
+                    <span>VercelSandbox Snapshot</span>
+                  </div>
+                  <span class="b5-check-sub mono">instant resume</span>
+                </div>
+
+                <div class="b5-check-item" id="b5-chk-2">
+                  <div class="b5-check-left">
+                    <span class="b5-check-icon">
+                      <svg width="15" height="15" viewBox="0 0 24 24"><use href="#icon-check" /></svg>
+                    </span>
+                    <span>Agent Runs 100% OTel</span>
+                  </div>
+                  <span class="b5-check-sub mono">every span traced</span>
+                </div>
+
+                <div class="b5-check-item" id="b5-chk-3">
+                  <div class="b5-check-left">
+                    <span class="b5-check-icon">
+                      <svg width="15" height="15" viewBox="0 0 24 24"><use href="#icon-check" /></svg>
+                    </span>
+                    <span>Webhooks Armed</span>
+                  </div>
+                  <span class="b5-check-sub mono">Slack · GitHub · Linear</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-sheen">
+              <div class="glass-sheen-bar" id="b5-sheen"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 27.8s - 30.0s: HERO VESPER LOCKUP -->
+      <div id="b5-outro">
+        <div class="b5-outro-mark" id="b5-outro-mark">
+          <svg id="b5-outro-vesper" width="80" height="80" viewBox="0 0 24 24">
+            <use href="#icon-vesper" />
+          </svg>
+        </div>
+        <div class="b5-outro-wordmark" id="b5-outro-wordmark">Vesper</div>
+        <div class="b5-outro-collab" id="b5-outro-collab">
+          <span class="b5-collab-item">
+            <img
+              class="factory-rosette-img"
+              src="/assets/factory-logo.svg"
+              alt="Factory"
+              width="22"
+              height="22"
+            />
+            <span>Factory Droid</span>
+          </span>
+          <span class="b5-collab-x">×</span>
+          <span class="b5-collab-item">
+            <svg width="20" height="20" viewBox="0 0 24 24"><use href="#icon-vercel" /></svg>
+            <span>Vercel eve 1.0</span>
+          </span>
+        </div>
+        <div class="b5-outro-cta" id="b5-outro-cta">Self-host on Vercel today.</div>
+      </div>
+    </section>
+
+    <!-- Global Flash Overlay -->
+    <div id="flash-overlay"></div>
+
+    <!-- Bottom Progress Hairline -->
+    <div class="progress-bar-track">
+      <div id="progress-bar-fill"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // Aggressive Launch-Film Easing & Damped Spring Physics
+      // =======================================================================
+      function clamp01(x) {
+        return x < 0 ? 0 : x > 1 ? 1 : x;
+      }
+
+      function progress(t, start, end) {
+        if (end <= start) return t >= end ? 1 : 0;
+        return clamp01((t - start) / (end - start));
+      }
+
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function easeOutExpo(x) {
+        const u = clamp01(x);
+        return u >= 1 ? 1 : 1 - Math.pow(2, -10 * u);
+      }
+
+      function easeInExpo(x) {
+        const u = clamp01(x);
+        return u <= 0 ? 0 : Math.pow(2, 10 * (u - 1));
+      }
+
+      function easeInOutExpo(x) {
+        const u = clamp01(x);
+        if (u <= 0) return 0;
+        if (u >= 1) return 1;
+        return u < 0.5
+          ? Math.pow(2, 20 * u - 10) / 2
+          : (2 - Math.pow(2, -20 * u + 10)) / 2;
+      }
+
+      function easeOutCubic(x) {
+        const u = clamp01(x);
+        return 1 - Math.pow(1 - u, 3);
+      }
+
+      function easeInOutCubic(x) {
+        const u = clamp01(x);
+        return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      }
+
+      // Analytically solved damped spring (stiffness ~ 180-320, damping ~ 16-24)
+      function spring(elapsedSec, stiffness = 240, damping = 18) {
+        if (elapsedSec <= 0) return 0;
+        const wn = Math.sqrt(stiffness);
+        const zeta = damping / (2 * wn);
+        if (zeta < 1) {
+          const wd = wn * Math.sqrt(1 - zeta * zeta);
+          const decay = Math.exp(-zeta * wn * elapsedSec);
+          return 1 - decay * (Math.cos(wd * elapsedSec) + (zeta * wn / wd) * Math.sin(wd * elapsedSec));
+        }
+        const decay = Math.exp(-wn * elapsedSec);
+        return 1 - decay * (1 + wn * elapsedSec);
+      }
+
+      function cubicBezier(p0, p1, p2, p3, t) {
+        const u = clamp01(t);
+        const inv = 1 - u;
+        const inv2 = inv * inv;
+        const inv3 = inv2 * inv;
+        const u2 = u * u;
+        const u3 = u2 * u;
+        return {
+          x: inv3 * p0.x + 3 * inv2 * u * p1.x + 3 * inv * u2 * p2.x + u3 * p3.x,
+          y: inv3 * p0.y + 3 * inv2 * u * p1.y + 3 * inv * u2 * p2.y + u3 * p3.y,
+        };
+      }
+
+      // Pulse bell curve peaking at 1.0 in [start, end]
+      function pulse(t, start, end) {
+        const p = progress(t, start, end);
+        if (p <= 0 || p >= 1) return 0;
+        return Math.sin(p * Math.PI);
+      }
+
+      function setSceneVisible(el, visible, opacity = 1) {
+        if (!visible || opacity <= 0.001) {
+          el.style.opacity = '0';
+          el.style.visibility = 'hidden';
+        } else {
+          el.style.opacity = String(clamp01(opacity));
+          el.style.visibility = 'visible';
+        }
+      }
+
+      // Diagonal glass sheen helper: sweeps sheen bar across window during [start, end]
+      function renderSheen(barEl, t, start, end, peakOpacity = 0.9) {
+        const p = progress(t, start, end);
+        if (p <= 0 || p >= 1) {
+          barEl.style.opacity = '0';
+          return;
+        }
+        const xPct = lerp(-40, 340, easeInOutCubic(p));
+        const op = Math.sin(p * Math.PI) * peakOpacity;
+        barEl.style.opacity = op.toFixed(3);
+        barEl.style.transform = `skewX(-18deg) translateX(${xPct.toFixed(1)}%)`;
+      }
+
+      // Double concentric shockwave ripple
+      function renderRipple(r1, r2, t, clickAt, maxSize1 = 96, maxSize2 = 72) {
+        const p1 = progress(t, clickAt, clickAt + 0.62);
+        if (p1 > 0 && p1 < 1) {
+          const e1 = easeOutExpo(p1);
+          const sz1 = lerp(12, maxSize1, e1);
+          r1.style.width = `${sz1.toFixed(1)}px`;
+          r1.style.height = `${sz1.toFixed(1)}px`;
+          r1.style.opacity = String(((1 - p1) * 0.98).toFixed(3));
+        } else {
+          r1.style.opacity = '0';
+        }
+
+        const p2 = progress(t, clickAt + 0.08, clickAt + 0.72);
+        if (p2 > 0 && p2 < 1) {
+          const e2 = easeOutExpo(p2);
+          const sz2 = lerp(10, maxSize2, e2);
+          r2.style.width = `${sz2.toFixed(1)}px`;
+          r2.style.height = `${sz2.toFixed(1)}px`;
+          r2.style.opacity = String(((1 - p2) * 0.85).toFixed(3));
+        } else {
+          r2.style.opacity = '0';
+        }
+      }
+
+      // Position pointer in percentage coordinates of the 1440x864 demo frame
+      function setPointerPct(el, xPct, yPct, opacity, scale) {
+        const px = (xPct / 100) * 1440 - 4.5;
+        const py = (yPct / 100) * 864 - 3.0;
+        el.style.opacity = String(clamp01(opacity).toFixed(3));
+        el.style.transform = `translate3d(${px.toFixed(2)}px, ${py.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+      }
+
+      // =======================================================================
+      // DOM Cache
+      // =======================================================================
+      const $ = (id) => document.getElementById(id);
+
+      const els = {
+        progressFill: $('progress-bar-fill'),
+        volumetricCone: $('volumetric-cone'),
+        orb1: $('ambient-orb-1'),
+        orb2: $('ambient-orb-2'),
+        perspGridWrap: $('persp-grid-wrap'),
+        perspGridPlane: $('persp-grid-plane'),
+        horizonGlow: $('horizon-glow'),
+        flashOverlay: $('flash-overlay'),
+
+        beatTag: $('beat-tag'),
+        beatTagNum: $('beat-tag-num'),
+        beatTagLabel: $('beat-tag-label'),
+
+        // Cold Open
+        coldOpen: $('cold-open'),
+        co1: $('co-1'),
+        co1Mark: $('co-1-mark'),
+        co1Burst: $('co-1-burst'),
+        co1Rosette: $('co-1-rosette'),
+        co1Word: $('co-1-word'),
+        co1Sub: $('co-1-sub'),
+
+        co2: $('co-2'),
+        co2Mark: $('co-2-mark'),
+        co2Burst: $('co-2-burst'),
+        co2Vesper: $('co-2-vesper'),
+        co2Word: $('co-2-word'),
+        co2Sub: $('co-2-sub'),
+
+        co3: $('co-3'),
+        co3Mark: $('co-3-mark'),
+        co3Burst: $('co-3-burst'),
+        co3Vercel: $('co-3-vercel'),
+        co3Word: $('co-3-word'),
+        co3Sub: $('co-3-sub'),
+
+        co4: $('co-4'),
+        co4Emblem: $('co-4-emblem'),
+        co4Vesper: $('co-4-vesper'),
+        co4Title: $('co-4-title'),
+        co4Tag: $('co-4-tag'),
+
+        // Beat 1: Factory Desktop
+        beat1: $('beat1'),
+        b2Rig: $('b2-rig'),
+        b2Shell: $('b2-shell'),
+        b2Sheen: $('b2-sheen'),
+        b2User1: $('b2-user-1'),
+        b2Orch1: $('b2-orch-1'),
+        b2Prose1: $('b2-prose-1'),
+        b2ActivityLine: $('b2-activity-line'),
+        b2Prose2: $('b2-prose-2'),
+        b2FollowupWrap: $('b2-followup-wrap'),
+        b2Orch2: $('b2-orch-2'),
+        b2ComposerFlash: $('b2-composer-flash'),
+        b2ComposerPlaceholder: $('b2-composer-placeholder'),
+        b2TypedText: $('b2-typed-text'),
+        b2Caret: $('b2-caret'),
+        b2T2IconUse: $('b2-t2-icon-use'),
+        b2T2GroupLabel: $('b2-t2-group-label'),
+        b2T2Row: $('b2-t2-row'),
+        b2T2Title: $('b2-t2-title'),
+
+        // Interstitial
+        interstitial: $('interstitial'),
+        intStreak: $('int-streak'),
+        intWord1: $('int-word-1'),
+        intWord2: $('int-word-2'),
+
+        // Beat 2 & 3: Vesper /demo
+        beatDemo: $('beat-demo'),
+        demoRig: $('demo-rig'),
+        demoFrame: $('demo-frame'),
+        demoSheen: $('demo-sheen'),
+        demoImgPaused: $('demo-img-paused'),
+        demoImgChannels: $('demo-img-channels'),
+        demoImgApproved: $('demo-img-approved'),
+        demoImgTrace: $('demo-img-trace'),
+        b3EmeraldRim: $('b3-emerald-rim'),
+        b4TraceGlint: $('b4-trace-glint'),
+        b4LeftVignette: $('b4-left-vignette'),
+        b4KineticCaption: $('b4-kinetic-caption'),
+        rCh1: $('r-ch-1'),
+        rCh2: $('r-ch-2'),
+        rApp1: $('r-app-1'),
+        rApp2: $('r-app-2'),
+        rTr1: $('r-tr-1'),
+        rTr2: $('r-tr-2'),
+        demoPointer: $('demo-pointer'),
+
+        // Beat 4: Real / Site & Monorepo Pills
+        beat4: $('beat4'),
+        b4SiteRig: $('b4-site-rig'),
+        b4SiteWindow: $('b4-site-window'),
+        b4SiteRim: $('b4-site-rim'),
+        b4SiteSheen: $('b4-site-sheen'),
+        b4Headline: $('b4-headline'),
+        b4Pills: [0, 1, 2, 3].map((i) => $('b4-pill-' + i)),
+
+        // Finale
+        finale: $('finale'),
+        b5TermStage: $('b5-term-stage'),
+        b5TermRig: $('b5-term-rig'),
+        b5Sheen: $('b5-sheen'),
+        b5Cmd1: $('b5-cmd-1'),
+        b5Caret1: $('b5-caret-1'),
+        b5Line2: $('b5-line-2'),
+        b5Cmd2: $('b5-cmd-2'),
+        b5Caret2: $('b5-caret-2'),
+        b5Checks: [0, 1, 2, 3].map((i) => $('b5-chk-' + i)),
+        b5Outro: $('b5-outro'),
+        b5OutroMark: $('b5-outro-mark'),
+        b5OutroVesper: $('b5-outro-vesper'),
+        b5OutroWordmark: $('b5-outro-wordmark'),
+        b5OutroCollab: $('b5-outro-collab'),
+        b5OutroCta: $('b5-outro-cta'),
+      };
+
+      // =======================================================================
+      // Global Volumetric Lighting, Rim Orbs, 3D Perspective Grid & Flashes
+      // =======================================================================
+      function renderAtmosphere(t) {
+        // Rushing 3D perspective floor grid
+        const gridY = (t * 210) % 96;
+        els.perspGridPlane.style.backgroundPosition = `0px ${gridY.toFixed(2)}px`;
+
+        let gridOp = 0.0;
+        let horizonOp = 0.0;
+        if (t < 6.0) {
+          gridOp = 0.72;
+          horizonOp = 0.55;
+        } else if (t < 14.5) {
+          gridOp = 0.14;
+          horizonOp = 0.08;
+        } else if (t < 16.0) {
+          gridOp = 0.0;
+          horizonOp = 0.0;
+        } else if (t < 36.0) {
+          gridOp = 0.12;
+          horizonOp = 0.08;
+        } else if (t < 42.0) {
+          gridOp = 0.28;
+          horizonOp = 0.22;
+        } else if (t < 45.0) {
+          gridOp = 0.24;
+          horizonOp = 0.18;
+        } else {
+          const outP = easeOutExpo(progress(t, 45.0, 45.8));
+          gridOp = lerp(0.24, 0.58, outP);
+          horizonOp = lerp(0.18, 0.5, outP);
+        }
+        els.perspGridWrap.style.opacity = gridOp.toFixed(3);
+        els.horizonGlow.style.opacity = horizonOp.toFixed(3);
+
+        // Volumetric spotlight cone subtle sweep
+        const coneShift = Math.sin(t * 0.85) * 65;
+        let coneOp = 0.55;
+        if (t >= 14.5 && t < 16.0) coneOp = 0.15;
+        if (t >= 36.0 && t < 42.0) coneOp = 0.72;
+        if (t >= 45.0) coneOp = 0.92;
+        els.volumetricCone.style.opacity = coneOp.toFixed(3);
+        els.volumetricCone.style.transform = `translateX(calc(-50% + ${coneShift.toFixed(1)}px))`;
+
+        // Dynamic Rim-Lighting Orbs synced to each beat (closest-side prevents any box-edge clipping)
+        const orbGrad = (rgba) => `radial-gradient(ellipse closest-side, ${rgba} 0%, transparent 100%)`;
+        let orb1Color = orbGrad('rgba(255,255,255,0.18)');
+        let orb2Color = orbGrad('rgba(255,107,43,0.22)');
+        let orb1Op = 0.6;
+        let orb2Op = 0.45;
+        let orb1X = -180 + Math.sin(t * 1.1) * 40;
+        let orb1Y = -60 + Math.cos(t * 0.9) * 30;
+        let orb2X = 240 + Math.cos(t * 1.0) * 45;
+        let orb2Y = 80 + Math.sin(t * 0.8) * 30;
+
+        if (t < 1.5) {
+          orb1Color = orbGrad('rgba(255,107,43,0.34)');
+          orb2Color = orbGrad('rgba(255,255,255,0.18)');
+          orb1Op = 0.85 + pulse(t, 0.0, 0.4) * 0.15;
+        } else if (t < 3.0) {
+          orb1Color = orbGrad('rgba(255,255,255,0.28)');
+          orb2Color = orbGrad('rgba(255,255,255,0.14)');
+          orb1Op = 0.85 + pulse(t, 1.5, 1.9) * 0.15;
+        } else if (t < 4.5) {
+          orb1Color = orbGrad('rgba(16,185,129,0.32)');
+          orb2Color = orbGrad('rgba(255,255,255,0.18)');
+          orb1Op = 0.85 + pulse(t, 3.0, 3.4) * 0.15;
+        } else if (t < 6.0) {
+          orb1Color = orbGrad('rgba(255,255,255,0.24)');
+          orb2Color = orbGrad('rgba(255,107,43,0.26)');
+          orb1Op = 0.9;
+          orb2Op = 0.72 + pulse(t, 4.5, 4.9) * 0.22;
+        } else if (t < 14.5) {
+          // Beat 1: Warm Factory Ember rim glow + submit burst at 13.8s
+          const submitPulse = pulse(t, 13.78, 14.28);
+          orb1Color = orbGrad('rgba(255,107,43,0.28)');
+          orb2Color = orbGrad('rgba(255,255,255,0.14)');
+          orb1Op = 0.68 + submitPulse * 0.32;
+          orb2Op = 0.45 + submitPulse * 0.25;
+        } else if (t < 16.0) {
+          orb1Op = 0.0;
+          orb2Op = 0.0;
+        } else if (t < 24.0) {
+          // Beat 2 pre-approve: Crisp white + subtle ember rim
+          orb1Color = orbGrad('rgba(255,255,255,0.20)');
+          orb2Color = orbGrad('rgba(255,107,43,0.14)');
+          orb1Op = 0.65;
+          orb2Op = 0.42;
+        } else if (t < 36.0) {
+          // Post-Approve (24.0s) + Trace Drawer (28.0s - 36.0s): Explosive Vercel Emerald rim-light!
+          const approvePulse = pulse(t, 24.0, 25.1);
+          orb1Color = orbGrad('rgba(16,185,129,0.34)');
+          orb2Color = orbGrad('rgba(56,189,248,0.20)');
+          orb1Op = 0.72 + approvePulse * 0.28;
+          orb2Op = 0.55 + approvePulse * 0.35;
+          if (t >= 28.0) {
+            orb1X = 360;
+            orb1Y = -40;
+          }
+        } else if (t < 42.0) {
+          // Beat 4: Real / Site & Monorepo — Monochrome spotlight + subtle ember/emerald dual rim
+          const pillPulse = Math.max(
+            pulse(t, 37.0, 37.4),
+            pulse(t, 38.0, 38.4),
+            pulse(t, 39.0, 39.4),
+            pulse(t, 40.0, 40.4),
+          );
+          orb1Color = orbGrad('rgba(255,107,43,0.22)');
+          orb2Color = orbGrad('rgba(16,185,129,0.24)');
+          orb1Op = 0.68 + pillPulse * 0.24;
+          orb2Op = 0.68 + pillPulse * 0.24;
+          orb1X = -260 + Math.sin(t * 0.9) * 55;
+          orb1Y = -20;
+          orb2X = 280 + Math.cos(t * 0.8) * 55;
+          orb2Y = 60;
+        } else if (t < 45.0) {
+          // Finale terminal: Ember + Emerald dual glow
+          orb1Color = orbGrad('rgba(255,107,43,0.22)');
+          orb2Color = orbGrad('rgba(16,185,129,0.26)');
+          orb1Op = 0.65;
+          orb2Op = 0.75;
+        } else {
+          // Final Hero Lockup (45.0s - 48.0s): Majestic radiant white + ember/emerald rim halo
+          orb1Color = orbGrad('rgba(255,255,255,0.24)');
+          orb2Color = orbGrad('rgba(16,185,129,0.22)');
+          orb1Op = 0.92;
+          orb2Op = 0.68;
+          orb1X = 0;
+          orb1Y = -60;
+          orb2X = 0;
+          orb2Y = 100;
+        }
+
+        els.orb1.style.background = orb1Color;
+        els.orb1.style.opacity = clamp01(orb1Op).toFixed(3);
+        els.orb1.style.transform = `translate(calc(-50% + ${orb1X.toFixed(1)}px), calc(-50% + ${orb1Y.toFixed(1)}px))`;
+
+        els.orb2.style.background = orb2Color;
+        els.orb2.style.opacity = clamp01(orb2Op).toFixed(3);
+        els.orb2.style.transform = `translate(calc(-50% + ${orb2X.toFixed(1)}px), calc(-50% + ${orb2Y.toFixed(1)}px))`;
+
+        // Brief crisp impact flashes on exact 120 BPM beat hits
+        const flash = Math.max(
+          pulse(t, 1.46, 1.62) * 0.22,
+          pulse(t, 2.96, 3.12) * 0.22,
+          pulse(t, 4.46, 4.64) * 0.30,
+          pulse(t, 5.92, 6.10) * 0.34,
+          pulse(t, 14.44, 14.60) * 0.26,
+          pulse(t, 15.20, 15.34) * 0.24,
+          pulse(t, 23.98, 24.22) * 0.34,
+          pulse(t, 27.96, 28.14) * 0.22,
+          pulse(t, 35.94, 36.12) * 0.28,
+          pulse(t, 41.94, 42.12) * 0.26,
+          pulse(t, 44.96, 45.14) * 0.24,
+        );
+        els.flashOverlay.style.opacity = flash.toFixed(3);
+      }
+
+      // =======================================================================
+      // Top-Left Kinetic Beat Tag
+      // =======================================================================
+      function renderBeatTag(t) {
+        let cfg = null;
+        if (t >= 6.05 && t < 14.35) {
+          cfg = { num: '01', cls: 'ember', label: 'FACTORY DESKTOP', start: 6.05, end: 14.35 };
+        } else if (t >= 16.05 && t < 27.95) {
+          cfg = { num: '02', cls: '', label: 'VESPER WORKBENCH', start: 16.05, end: 27.95 };
+        } else if (t >= 28.0 && t < 35.80) {
+          cfg = { num: '03', cls: 'emerald', label: 'AGENT RUNS TRACE', start: 28.0, end: 35.80 };
+        } else if (t >= 36.05 && t < 41.80) {
+          cfg = { num: '04', cls: '', label: 'OPEN-SOURCE MONOREPO', start: 36.05, end: 41.80 };
+        } else if (t >= 42.05 && t < 44.80) {
+          cfg = { num: '05', cls: 'emerald', label: 'SELF-HOST TODAY', start: 42.05, end: 44.80 };
+        }
+
+        if (!cfg) {
+          els.beatTag.style.opacity = '0';
+          return;
+        }
+
+        const sIn = spring(t - cfg.start, 280, 20);
+        const fadeOut = 1 - easeInExpo(progress(t, cfg.end - 0.18, cfg.end));
+        const tx = lerp(-36, 0, sIn);
+
+        els.beatTagNum.textContent = cfg.num;
+        els.beatTagNum.className = cfg.cls;
+        els.beatTagLabel.textContent = cfg.label;
+        els.beatTag.style.opacity = (clamp01(progress(t, cfg.start, cfg.start + 0.14)) * fadeOut).toFixed(3);
+        els.beatTag.style.transform = `translate3d(${tx.toFixed(2)}px, 0, 0)`;
+      }
+
+      // =======================================================================
+      // 0.0s - 6.0s: EXPLOSIVE COLD OPEN (120 BPM: 0.0s, 1.5s, 3.0s, 4.5s)
+      // =======================================================================
+      function renderSlamCard(cardEl, markEl, burstEl, iconEl, wordEl, subEl, t, start, end, spinFromDeg) {
+        const active = t >= start && t < end;
+        if (!active) {
+          cardEl.style.opacity = '0';
+          return;
+        }
+        const dt = t - start;
+        const exitP = easeInExpo(progress(t, end - 0.16, end));
+
+        // Aggressive punch-in scale (1.24 -> 1.0) with spring snap
+        const wordSpring = spring(dt, 300, 22);
+        const wordScale = lerp(1.24, 1.0, wordSpring) * lerp(1.0, 0.88, exitP);
+        const clipP = easeOutExpo(progress(dt, 0.0, 0.28));
+
+        // Mark spins & locks with spring overshoot
+        const markSpring = spring(dt, 260, 17);
+        const markScale = lerp(0.55, 1.0, markSpring) * lerp(1.0, 0.82, exitP);
+        const iconRot = lerp(spinFromDeg, 0, markSpring);
+
+        // Radial burst ring on hit
+        const bP = progress(dt, 0.02, 0.65);
+        if (bP > 0 && bP < 1) {
+          const be = easeOutExpo(bP);
+          const bSize = lerp(90, 310, be);
+          burstEl.style.width = `${bSize.toFixed(1)}px`;
+          burstEl.style.height = `${bSize.toFixed(1)}px`;
+          burstEl.style.opacity = ((1 - bP) * 0.72).toFixed(3);
+        } else {
+          burstEl.style.opacity = '0';
+        }
+
+        const subP = easeOutExpo(progress(dt, 0.14, 0.48));
+
+        cardEl.style.opacity = (1 - exitP).toFixed(3);
+        cardEl.style.filter = exitP > 0.05 ? `blur(${(exitP * 8).toFixed(1)}px)` : 'none';
+
+        markEl.style.transform = `scale(${markScale.toFixed(4)})`;
+        iconEl.style.transform = `rotate(${iconRot.toFixed(2)}deg)`;
+
+        wordEl.style.transform = `scale(${wordScale.toFixed(4)})`;
+        wordEl.style.clipPath = `inset(0 0 ${lerp(100, 0, clipP).toFixed(1)}% 0)`;
+
+        subEl.style.opacity = subP.toFixed(3);
+        subEl.style.transform = `translate3d(0, ${lerp(14, 0, subP).toFixed(2)}px, 0)`;
+      }
+
+      function renderColdOpen(t) {
+        const visible = t < 6.06;
+        setSceneVisible(els.coldOpen, visible, 1);
+        if (!visible) return;
+
+        renderSlamCard(els.co1, els.co1Mark, els.co1Burst, els.co1Rosette, els.co1Word, els.co1Sub, t, 0.0, 1.5, -135);
+        renderSlamCard(els.co2, els.co2Mark, els.co2Burst, els.co2Vesper, els.co2Word, els.co2Sub, t, 1.5, 3.0, -90);
+        renderSlamCard(els.co3, els.co3Mark, els.co3Burst, els.co3Vercel, els.co3Word, els.co3Sub, t, 3.0, 4.5, -35);
+
+        // 4.5s - 6.0s: All three marks lock + Introducing Vesper. + whip-zoom into Beat 1
+        if (t >= 4.5 && t < 6.06) {
+          const dt = t - 4.5;
+          const sEmblem = spring(dt, 280, 19);
+          const sTitle = spring(Math.max(0, dt - 0.05), 260, 20);
+          const whipOut = easeInExpo(progress(t, 5.74, 6.02));
+
+          const cardScale = lerp(1.0, 1.48, whipOut);
+          const cardOp = 1 - whipOut;
+          const cardBlur = whipOut * 14;
+
+          els.co4.style.opacity = cardOp.toFixed(3);
+          els.co4.style.transform = `scale(${cardScale.toFixed(4)})`;
+          els.co4.style.filter = cardBlur > 0.2 ? `blur(${cardBlur.toFixed(1)}px)` : 'none';
+
+          els.co4Emblem.style.transform = `translate3d(0, ${lerp(-22, 0, sEmblem).toFixed(2)}px, 0) scale(${lerp(0.84, 1.0, sEmblem).toFixed(4)})`;
+          els.co4Vesper.style.transform = `rotate(${lerp(-90, 0, sEmblem).toFixed(2)}deg)`;
+
+          // Ember-chrome light glint sweeping across "Introducing Vesper." (4.65s -> 5.65s)
+          const glintP = easeInOutCubic(progress(t, 4.65, 5.65));
+          const bgPos = lerp(125, -25, glintP);
+          els.co4Title.style.backgroundPosition = `${bgPos.toFixed(1)}% 0%`;
+          els.co4Title.style.transform = `scale(${lerp(1.16, 1.0, sTitle).toFixed(4)})`;
+
+          const tagP = easeOutExpo(progress(dt, 0.16, 0.52));
+          els.co4Tag.style.opacity = tagP.toFixed(3);
+          els.co4Tag.style.transform = `translate3d(0, ${lerp(14, 0, tagP).toFixed(2)}px, 0)`;
+        } else {
+          els.co4.style.opacity = '0';
+        }
+      }
+
+      // =======================================================================
+      // 6.0s - 14.5s: BEAT 1 — REAL FACTORY DESKTOP (3D HERO -> MACRO COMPOSER)
+      // =======================================================================
+      const B2_CMD = '/handoff-to-eve "Apply preview migration"';
+
+      function renderBeat1(t) {
+        const visible = t >= 5.96 && t < 14.52;
+        setSceneVisible(els.beat1, visible, 1);
+        if (!visible) return;
+
+        // 1. 3D Hero Entrance (6.0s - 9.5s)
+        const enterS = spring(Math.max(0, t - 6.0), 170, 19);
+        const enterFade = easeOutExpo(progress(t, 5.98, 6.18));
+
+        // 2. Macro Composer Punch-in (9.00s - 9.65s), hold during typing & full command (9.40s - 13.80s), pullback at Enter (13.82s - 14.32s)
+        const zoomIn = easeInOutExpo(progress(t, 9.00, 9.65));
+        const zoomPull = easeInOutCubic(progress(t, 13.82, 14.32));
+        const macroAmt = clamp01(zoomIn - zoomPull * 0.78);
+
+        // 3. Fast whip-pan exit left into 14.5s interstitial (14.34s - 14.50s)
+        const whipOut = easeInExpo(progress(t, 14.34, 14.50));
+
+        // Continuous subtle orbital camera drift so frame never sits dead-still
+        const driftX = Math.sin(t * 1.15) * 1.15 * (1 - macroAmt * 0.85);
+        const driftY = Math.cos(t * 0.95) * 1.3 * (1 - macroAmt * 0.85);
+        const driftFloatY = Math.sin(t * 1.35) * 3.8 * (1 - macroAmt);
+
+        // Compose 3D camera parameters
+        let rotX = lerp(17.5, 3.8, enterS) * (1 - macroAmt) + driftX;
+        let rotY = lerp(-16.5, -4.6, enterS) * (1 - macroAmt) + driftY;
+        let rotZ = lerp(-1.2, 0, enterS) * (1 - macroAmt);
+        let scale = lerp(0.82, 0.98, enterS);
+        let tx = lerp(-40, 0, enterS);
+        let ty = lerp(75, 0, enterS) + driftFloatY;
+
+        // Apply macro zoom onto bottom composer (scale -> 1.56, centered cleanly on composer + chat)
+        scale = lerp(scale, 1.56, macroAmt);
+        tx = lerp(tx, 145, macroAmt);
+        ty = lerp(ty, -330, macroAmt);
+
+        // Apply whip-pan exit left
+        tx += lerp(0, -820, whipOut);
+        scale *= lerp(1.0, 0.82, whipOut);
+        rotY += lerp(0, 16, whipOut);
+
+        const blurIn = (1 - easeOutExpo(progress(t, 5.98, 6.18))) * 10;
+        const blurOut = whipOut * 14;
+        const blur = Math.max(blurIn, blurOut);
+
+        els.beat1.style.opacity = (enterFade * (1 - whipOut)).toFixed(3);
+        els.b2Rig.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) rotateX(${rotX.toFixed(3)}deg) rotateY(${rotY.toFixed(3)}deg) rotateZ(${rotZ.toFixed(3)}deg) scale(${scale.toFixed(4)})`;
+        els.b2Rig.style.filter = blur > 0.25 ? `blur(${blur.toFixed(1)}px)` : 'none';
+
+        // Diagonal specular glass sheen on entrance & on submit hit
+        if (t < 13.0) {
+          renderSheen(els.b2Sheen, t, 6.30, 7.65, 0.95);
+        } else {
+          renderSheen(els.b2Sheen, t, 13.80, 14.32, 0.88);
+        }
+
+        // Snappy chat cascade (6.20s - 7.75s)
+        const u1P = easeOutExpo(progress(t, 6.20, 6.60));
+        els.b2User1.style.opacity = u1P.toFixed(3);
+        els.b2User1.style.transform = `translate3d(0, ${lerp(12, 0, u1P).toFixed(2)}px, 0)`;
+
+        const o1P = easeOutExpo(progress(t, 6.45, 6.85));
+        els.b2Orch1.style.opacity = o1P.toFixed(3);
+
+        const p1P = easeOutExpo(progress(t, 6.65, 7.10));
+        els.b2Prose1.style.opacity = p1P.toFixed(3);
+        els.b2Prose1.style.transform = `translate3d(0, ${lerp(10, 0, p1P).toFixed(2)}px, 0)`;
+
+        const actP = easeOutExpo(progress(t, 6.95, 7.35));
+        els.b2ActivityLine.style.opacity = actP.toFixed(3);
+        els.b2ActivityLine.style.transform = `translate3d(0, ${lerp(8, 0, actP).toFixed(2)}px, 0)`;
+
+        const p2P = easeOutExpo(progress(t, 7.20, 7.70));
+        els.b2Prose2.style.opacity = p2P.toFixed(3);
+        els.b2Prose2.style.transform = `translate3d(0, ${lerp(10, 0, p2P).toFixed(2)}px, 0)`;
+
+        // Smooth typing in real bottom composer (9.40s -> 12.40s), hold full command (12.40s -> 13.80s), Enter at 13.80s!
+        const submitted = t >= 13.80;
+        if (submitted) {
+          els.b2ComposerPlaceholder.style.display = 'inline';
+          els.b2TypedText.textContent = '';
+          els.b2Caret.style.opacity = '0';
+        } else {
+          const rawP = progress(t, 9.40, 12.40);
+          const charCount = t >= 12.40 ? B2_CMD.length : Math.floor(rawP * B2_CMD.length + 0.0001);
+          if (charCount === 0) {
+            els.b2ComposerPlaceholder.style.display = 'inline';
+            els.b2TypedText.textContent = '';
+          } else {
+            els.b2ComposerPlaceholder.style.display = 'none';
+            els.b2TypedText.textContent = B2_CMD.slice(0, charCount);
+          }
+
+          if (t < 9.25) {
+            els.b2Caret.style.opacity = '0';
+          } else if (t < 12.40) {
+            els.b2Caret.style.opacity = '1';
+          } else {
+            const blink = Math.floor((t - 12.40) * 5.0) % 2;
+            els.b2Caret.style.opacity = blink === 0 ? '1' : '0.15';
+          }
+        }
+
+        // Snappy composer flash on Enter at 13.80s
+        const cFlash = pulse(t, 13.79, 14.16);
+        els.b2ComposerFlash.style.opacity = cFlash.toFixed(3);
+
+        // Submitted follow-up bubble + Orchestrator handoff reply
+        const fuS = spring(Math.max(0, t - 13.80), 300, 22);
+        const fuOp = easeOutExpo(progress(t, 13.80, 13.96));
+        els.b2FollowupWrap.style.opacity = fuOp.toFixed(3);
+        els.b2FollowupWrap.style.transform = `translate3d(0, ${lerp(18, 0, fuS).toFixed(2)}px, 0)`;
+
+        const orch2Op = easeOutExpo(progress(t, 13.88, 14.06));
+        els.b2Orch2.style.opacity = orch2Op.toFixed(3);
+        els.b2Orch2.style.transform = `translate3d(0, ${lerp(10, 0, orch2Op).toFixed(2)}px, 0)`;
+
+        // TASK-2 flips to In Review with spring pop & sky-blue glow at 13.80s!
+        if (submitted) {
+          const popP = pulse(t, 13.80, 14.32);
+          const rowScale = lerp(1.0, 1.045, popP);
+          els.b2T2IconUse.setAttribute('href', '#icon-status-review');
+          els.b2T2GroupLabel.textContent = 'In Review';
+          els.b2T2Title.innerHTML = 'Durable preview rollout <span class="b2-task-sub-inline">· Handed off</span>';
+          els.b2T2Row.style.borderColor = 'rgba(56, 189, 248, 0.72)';
+          els.b2T2Row.style.boxShadow = `0 0 ${(22 * (0.4 + popP * 0.6)).toFixed(1)}px rgba(56, 189, 248, 0.35)`;
+          els.b2T2Row.style.transform = `scale(${rowScale.toFixed(4)})`;
+        } else {
+          els.b2T2IconUse.setAttribute('href', '#icon-status-progress');
+          els.b2T2GroupLabel.textContent = 'In Progress';
+          els.b2T2Title.textContent = 'Durable preview rollout';
+          els.b2T2Row.style.borderColor = '#242424';
+          els.b2T2Row.style.boxShadow = 'none';
+          els.b2T2Row.style.transform = 'scale(1)';
+        }
+      }
+
+      // =======================================================================
+      // 14.5s - 16.0s: KINETIC HYPE INTERSTITIAL (HANDED OFF -> APPROVE ANYWHERE)
+      // =======================================================================
+      function renderInterstitial(t) {
+        const visible = t >= 14.48 && t < 16.02;
+        setSceneVisible(els.interstitial, visible, 1);
+        if (!visible) return;
+
+        // Horizontal light streak
+        const s1 = progress(t, 14.50, 15.23);
+        const s2 = progress(t, 15.25, 15.98);
+        const activeS = t < 15.25 ? s1 : s2;
+        const streakOp = Math.sin(activeS * Math.PI) * 0.92;
+        const streakX = lerp(-35, 35, easeOutExpo(activeS));
+        els.intStreak.style.opacity = streakOp.toFixed(3);
+        els.intStreak.style.transform = `translate3d(${streakX.toFixed(1)}%, -50%, 0)`;
+        els.intStreak.style.background =
+          t < 15.25
+            ? 'linear-gradient(90deg, transparent 0%, rgba(255,107,43,0.4) 25%, #ffffff 50%, rgba(255,107,43,0.4) 75%, transparent 100%)'
+            : 'linear-gradient(90deg, transparent 0%, rgba(16,185,129,0.5) 25%, #ffffff 50%, rgba(16,185,129,0.5) 75%, transparent 100%)';
+
+        // Word 1: HANDED OFF. (14.5s - 15.25s)
+        if (t < 15.25) {
+          const dt = t - 14.50;
+          const sp = spring(dt, 360, 24);
+          const sc = lerp(1.26, 1.0, sp);
+          const tx = lerp(60, 0, easeOutExpo(progress(dt, 0, 0.24)));
+          els.intWord1.style.opacity = '1';
+          els.intWord1.style.transform = `translate3d(${tx.toFixed(1)}px, 0, 0) scale(${sc.toFixed(4)})`;
+          els.intWord2.style.opacity = '0';
+        } else {
+          // Word 2: APPROVE ANYWHERE. (15.25s - 16.0s)
+          const dt = t - 15.25;
+          const sp = spring(dt, 360, 24);
+          const exitOut = easeInExpo(progress(t, 15.84, 16.00));
+          const sc = lerp(1.26, 1.0, sp) * lerp(1.0, 0.9, exitOut);
+          const tx = lerp(-50, 0, easeOutExpo(progress(dt, 0, 0.24))) - exitOut * 160;
+          els.intWord1.style.opacity = '0';
+          els.intWord2.style.opacity = (1 - exitOut).toFixed(3);
+          els.intWord2.style.transform = `translate3d(${tx.toFixed(1)}px, 0, 0) scale(${sc.toFixed(4)})`;
+        }
+      }
+
+      // =======================================================================
+      // 16.0s - 36.0s: BEAT 2 (VESPER WORKBENCH) + BEAT 3 (AGENT RUNS TRACE)
+      // =======================================================================
+      function renderBeatDemo(t) {
+        const visible = t >= 15.98 && t < 36.04;
+        setSceneVisible(els.beatDemo, visible, 1);
+        if (!visible) return;
+
+        // Screenshot state machine (100% real /demo Playwright captures):
+        // 16.00s - 19.52s: demo-1-paused.png
+        // 19.52s - 22.00s: demo-2-channels.png (Slack / GitHub / Linear / Web popover open!)
+        // 22.00s - 24.04s: demo-1-paused.png (popover closed, macro zoom onto Approval Required)
+        // 24.04s - 28.04s: demo-3-approved.png (Completed · turn.completed + toast!)
+        // 28.04s - 36.04s: demo-4-trace.png (Agent Runs Trace 7-span OTel waterfall drawer!)
+        const showChannels = t >= 19.52 && t < 22.00;
+        const showApproved = t >= 24.04 && t < 28.04;
+        const showTrace = t >= 28.04;
+        const showPaused = !showChannels && !showApproved && !showTrace;
+
+        els.demoImgPaused.style.opacity = showPaused ? '1' : '0';
+        els.demoImgChannels.style.opacity = showChannels ? '1' : '0';
+        els.demoImgApproved.style.opacity = showApproved ? '1' : '0';
+        els.demoImgTrace.style.opacity = showTrace ? '1' : '0';
+
+        // -------------------------------------------------------------------
+        // Unified 3D Camera Trajectory across Beat 2 (16-28s) & Beat 3 (28-36s)
+        // -------------------------------------------------------------------
+        const enterS = spring(Math.max(0, t - 16.00), 190, 20);
+        const enterFade = easeOutExpo(progress(t, 15.98, 16.18));
+
+        // Subtle continuous orbital camera drift
+        const driftX = Math.sin(t * 1.1) * 0.9;
+        const driftY = Math.cos(t * 0.9) * 1.1;
+
+        // Base hero pose after whip-in from right
+        let tx = lerp(260, 0, enterS);
+        let ty = lerp(24, 0, enterS);
+        let rotX = lerp(10.0, 2.4, enterS) + driftX * 0.7;
+        let rotY = lerp(18.0, 3.4, enterS) + driftY * 0.7;
+        let scale = lerp(0.86, 0.97, enterS);
+
+        // Phase A: Push into open channel popover (19.45s -> 20.15s)
+        const chZoom = easeInOutCubic(progress(t, 19.45, 20.15));
+        // Phase B: Aggressive macro-zoom onto Approval Required card (22.00s -> 22.95s)
+        const appZoom = easeInOutExpo(progress(t, 22.00, 22.95));
+        // Phase C: Explosive micro camera punch at 24.00s (1.62 -> 1.685) + elastic pullback to hero (24.18s -> 25.45s)
+        const punch = pulse(t, 24.00, 24.20);
+        const pullHero = easeOutExpo(progress(t, 24.18, 25.45));
+        // Phase D: Dramatic 3D swing-right into Trace Drawer (28.05s -> 29.10s)
+        const traceSwing = easeInOutExpo(progress(t, 28.05, 29.10));
+        // Phase E: Fast whip-pan exit left into Beat 4 (35.65s -> 36.02s)
+        const whipExit = easeInExpo(progress(t, 35.65, 36.02));
+
+        // Interpolate cleanly through phases
+        if (t >= 19.45 && t < 22.00) {
+          tx = lerp(tx, -310, chZoom);
+          ty = lerp(ty, -190, chZoom);
+          scale = lerp(scale, 1.25, chZoom);
+          rotX = lerp(rotX, 1.2, chZoom);
+          rotY = lerp(rotY, 1.6, chZoom);
+        } else if (t >= 22.00 && t < 24.18) {
+          // From channel pose (-310, -190, 1.25) -> Approval macro pose (-500, -383, 1.62)
+          tx = lerp(-310, -500, appZoom);
+          ty = lerp(-190, -383, appZoom);
+          scale = lerp(1.25, 1.62, appZoom) + punch * 0.065;
+          rotX = lerp(1.2, 0.0, appZoom);
+          rotY = lerp(1.6, 0.0, appZoom);
+        } else if (t >= 24.18 && t < 28.05) {
+          // Elastic pullback from Approval macro -> dynamic hero angle (-3.2deg Y, 2.4deg X, 1.02 scale)
+          tx = lerp(-500, 0, pullHero);
+          ty = lerp(-383, 0, pullHero);
+          scale = lerp(1.64, 1.02, pullHero);
+          rotX = lerp(0.0, 2.4 + driftX * 0.8, pullHero);
+          rotY = lerp(0.0, -3.2 + driftY * 0.8, pullHero);
+        } else if (t >= 28.05) {
+          // Dramatic 3D swing-right spotlight into Agent Runs Trace waterfall drawer!
+          const driftTraceY = Math.sin((t - 28.0) * 0.95) * 1.1;
+          tx = lerp(0, -295, traceSwing);
+          ty = lerp(0, 10, traceSwing);
+          scale = lerp(1.02, 1.48, traceSwing);
+          rotX = lerp(2.4, 4.0 + Math.cos(t * 0.85) * 0.6, traceSwing);
+          rotY = lerp(-3.2, -11.0 + driftTraceY, traceSwing);
+
+          // Whip-pan exit left into Beat 4
+          tx += lerp(0, -780, whipExit);
+          scale *= lerp(1.0, 0.84, whipExit);
+          rotY += lerp(0, 14, whipExit);
+        }
+
+        const blurIn = (1 - easeOutExpo(progress(t, 15.98, 16.20))) * 12;
+        const blurOut = whipExit * 14;
+        const blur = Math.max(blurIn, blurOut);
+
+        els.beatDemo.style.opacity = (enterFade * (1 - whipExit)).toFixed(3);
+        els.demoRig.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) rotateX(${rotX.toFixed(3)}deg) rotateY(${rotY.toFixed(3)}deg) scale(${scale.toFixed(4)})`;
+        els.demoRig.style.filter = blur > 0.25 ? `blur(${blur.toFixed(1)}px)` : 'none';
+
+        // Diagonal specular glass sheen on Beat 2 entrance, Approve hit, and Trace swing
+        if (t < 21.0) {
+          renderSheen(els.demoSheen, t, 16.25, 17.55, 0.95);
+        } else if (t < 27.5) {
+          renderSheen(els.demoSheen, t, 24.06, 25.15, 1.0);
+        } else {
+          renderSheen(els.demoSheen, t, 28.30, 29.75, 0.85);
+        }
+
+        // Emerald rim-light pulse on Approve Once click (24.02s - 26.6s)
+        const emIn = easeOutExpo(progress(t, 24.02, 24.16));
+        const emDecay = 1 - easeInOutCubic(progress(t, 24.45, 26.65));
+        const emOp = t >= 24.02 && t < 26.65 ? emIn * emDecay : 0;
+        els.b3EmeraldRim.style.opacity = emOp.toFixed(3);
+        els.demoFrame.style.borderColor =
+          emOp > 0.05
+            ? `rgba(52, 211, 153, ${(0.16 + emOp * 0.75).toFixed(3)})`
+            : 'rgba(255, 255, 255, 0.16)';
+
+        // -------------------------------------------------------------------
+        // Snappy Pointer Choreography (Exact verified % coords!)
+        // 1. # Slack ^: (77.6%, 95.8%), click at 19.50s
+        // 2. Approve Once: (78.3%, 84.5%), click at 24.00s (EXACT downbeat!)
+        // 3. Inspect Trace 7 spans: (70.2%, 10.3%), click at 28.00s
+        // -------------------------------------------------------------------
+        if (t >= 18.55 && t < 24.95) {
+          let px = 64.0;
+          let py = 80.0;
+          let pOp = 0;
+          let pScale = 1.0;
+
+          if (t < 22.00) {
+            const fIn = easeOutExpo(progress(t, 18.55, 18.78));
+            const mv = easeInOutExpo(progress(t, 18.60, 19.44));
+            const pos = cubicBezier(
+              { x: 60.0, y: 78.0 },
+              { x: 68.0, y: 88.0 },
+              { x: 74.5, y: 95.2 },
+              { x: 77.6, y: 95.8 },
+              mv,
+            );
+            px = pos.x;
+            py = pos.y;
+            pOp = fIn;
+            const press = pulse(t, 19.46, 19.62);
+            pScale = lerp(1.0, 0.82, press);
+          } else {
+            const mv = easeInOutExpo(progress(t, 22.15, 23.82));
+            const pos = cubicBezier(
+              { x: 77.6, y: 95.8 },
+              { x: 83.0, y: 91.0 },
+              { x: 80.8, y: 86.2 },
+              { x: 78.3, y: 84.5 },
+              mv,
+            );
+            px = pos.x;
+            py = pos.y;
+            const fOut = 1 - easeOutExpo(progress(t, 24.55, 24.92));
+            pOp = fOut;
+            const press = pulse(t, 23.95, 24.12);
+            pScale = lerp(1.0, 0.80, press);
+          }
+          setPointerPct(els.demoPointer, px, py, pOp, pScale);
+        } else if (t >= 27.15 && t < 28.65) {
+          const fIn = easeOutExpo(progress(t, 27.15, 27.34));
+          const fOut = 1 - easeOutExpo(progress(t, 28.25, 28.60));
+          const mv = easeInOutExpo(progress(t, 27.20, 27.94));
+          const pos = cubicBezier(
+            { x: 62.0, y: 36.0 },
+            { x: 65.0, y: 24.0 },
+            { x: 68.5, y: 14.5 },
+            { x: 70.2, y: 10.3 },
+            mv,
+          );
+          const press = pulse(t, 27.96, 28.12);
+          setPointerPct(els.demoPointer, pos.x, pos.y, fIn * fOut, lerp(1.0, 0.82, press));
+        } else {
+          els.demoPointer.style.opacity = '0';
+        }
+
+        // Click ripples locked to exact SFX clicks
+        renderRipple(els.rCh1, els.rCh2, t, 19.50, 86, 60);
+        renderRipple(els.rApp1, els.rApp2, t, 24.00, 156, 108);
+        renderRipple(els.rTr1, els.rTr2, t, 28.00, 92, 64);
+
+        // -------------------------------------------------------------------
+        // Beat 3 Vertical Emerald/Sky Scanline + Floating Left Kinetic Caption
+        // -------------------------------------------------------------------
+        if (t >= 28.30 && t < 35.85) {
+          // Smooth double scanline sweep across all 7 OTel spans (28.6s - 31.8s & 32.0s - 35.3s)
+          let glintOp = 0;
+          let glintTop = 12;
+          if (t >= 28.60 && t < 31.85) {
+            const gp = progress(t, 28.60, 31.85);
+            glintTop = lerp(12, 82, easeInOutCubic(gp));
+            glintOp = Math.sin(gp * Math.PI) * 0.95;
+          } else if (t >= 32.05 && t < 35.35) {
+            const gp = progress(t, 32.05, 35.35);
+            glintTop = lerp(12, 82, easeInOutCubic(gp));
+            glintOp = Math.sin(gp * Math.PI) * 0.88;
+          }
+          els.b4TraceGlint.style.top = `${glintTop.toFixed(1)}%`;
+          els.b4TraceGlint.style.opacity = glintOp.toFixed(3);
+
+          const vigIn = easeOutExpo(progress(t, 28.30, 28.75));
+          const vigOut = 1 - whipExit;
+          els.b4LeftVignette.style.opacity = (vigIn * vigOut).toFixed(3);
+
+          const capS = spring(Math.max(0, t - 28.40), 260, 20);
+          const capOp = easeOutExpo(progress(t, 28.40, 28.68)) * vigOut;
+          const capTx = lerp(-70, 0, capS);
+          els.b4KineticCaption.style.opacity = capOp.toFixed(3);
+          els.b4KineticCaption.style.transform = `translate3d(${capTx.toFixed(2)}px, -50%, 0)`;
+        } else {
+          els.b4TraceGlint.style.opacity = '0';
+          els.b4LeftVignette.style.opacity = '0';
+          els.b4KineticCaption.style.opacity = '0';
+        }
+      }
+
+      // =======================================================================
+      // 36.0s - 42.0s: BEAT 4 — REAL / SITE FLYOVER + 4 @vesper/* PILLS
+      // =======================================================================
+      function renderBeat4(t) {
+        const visible = t >= 35.96 && t < 42.04;
+        setSceneVisible(els.beat4, visible, 1);
+        if (!visible) return;
+
+        const dt = Math.max(0, t - 36.00);
+        const enterS = spring(dt, 185, 19);
+        const enterFade = easeOutExpo(progress(t, 35.98, 36.18));
+        const exitP = easeInExpo(progress(t, 41.64, 42.02));
+
+        // Smooth 3D orbital flyover drift across 36.0s -> 42.0s
+        const orbitP = progress(t, 36.0, 41.8);
+        const rotX = lerp(16.0, 6.2, enterS) - orbitP * 2.6 + Math.sin(t * 1.15) * 0.7;
+        const rotY = lerp(18.0, -7.5, enterS) + easeInOutCubic(orbitP) * 14.5;
+        const scale = lerp(0.84, 0.96, enterS) + orbitP * 0.055;
+        const floatY = Math.sin(t * 1.3) * 4.0;
+
+        let tx = lerp(180, 0, enterS) + lerp(0, -760, exitP);
+        let ty = lerp(48, 0, enterS) + floatY;
+        const finalScale = scale * lerp(1.0, 0.84, exitP);
+        const finalRotY = rotY + lerp(0, 14, exitP);
+
+        const blurIn = (1 - easeOutExpo(progress(t, 35.98, 36.18))) * 10;
+        const blurOut = exitP * 14;
+        const blur = Math.max(blurIn, blurOut);
+
+        els.beat4.style.opacity = (enterFade * (1 - exitP)).toFixed(3);
+        els.b4SiteRig.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) rotateX(${rotX.toFixed(3)}deg) rotateY(${finalRotY.toFixed(3)}deg) scale(${finalScale.toFixed(4)})`;
+        els.b4SiteRig.style.filter = blur > 0.25 ? `blur(${blur.toFixed(1)}px)` : 'none';
+
+        // Diagonal specular glass sheen sweeps across the real site hero
+        if (t < 39.0) {
+          renderSheen(els.b4SiteSheen, t, 36.45, 37.90, 0.95);
+        } else {
+          renderSheen(els.b4SiteSheen, t, 39.35, 40.95, 0.82);
+        }
+
+        // Subtle volumetric rim flash on each 120 BPM pill beat hit
+        const beatRim = Math.max(
+          pulse(t, 37.0, 37.38),
+          pulse(t, 38.0, 38.38),
+          pulse(t, 39.0, 39.38),
+          pulse(t, 40.0, 40.38),
+        );
+        els.b4SiteRim.style.opacity = (0.18 + beatRim * 0.55).toFixed(3);
+
+        // Bold kinetic headline: BUILT FOR VERCEL + FACTORY.
+        const headS = spring(Math.max(0, t - 36.12), 260, 20);
+        const headOp = easeOutExpo(progress(t, 36.12, 36.36)) * (1 - exitP);
+        const headClip = easeOutExpo(progress(t, 36.12, 36.52));
+        const headGlint = easeInOutCubic(progress(t, 37.10, 40.60));
+        els.b4Headline.style.opacity = headOp.toFixed(3);
+        els.b4Headline.style.backgroundPosition = `${lerp(125, -25, headGlint).toFixed(1)}% 0%`;
+        els.b4Headline.style.transform = `translate3d(0, ${lerp(-18, 0, headS).toFixed(2)}px, 0) scale(${lerp(1.08, 1.0, headS).toFixed(4)})`;
+        els.b4Headline.style.clipPath = `inset(0 0 ${lerp(100, 0, headClip).toFixed(1)}% 0)`;
+
+        // 4 monochrome @vesper/* package pills slamming in on exact 120 BPM beats (37.0s, 38.0s, 39.0s, 40.0s)
+        const pillStarts = [37.0, 38.0, 39.0, 40.0];
+        for (let i = 0; i < 4; i++) {
+          const pdt = t - pillStarts[i];
+          const pillEl = els.b4Pills[i];
+          if (pdt <= 0) {
+            pillEl.style.opacity = '0';
+            pillEl.style.transform = 'translate3d(0, 30px, 0) scale(0.84)';
+          } else {
+            const ps = spring(pdt, 340, 19);
+            const pOp = easeOutExpo(progress(pdt, 0, 0.14)) * (1 - exitP);
+            const pScale = lerp(0.84, 1.0, ps);
+            const pTy = lerp(30, 0, ps);
+            const hitGlow = pulse(pdt, 0.0, 0.42);
+            pillEl.style.opacity = pOp.toFixed(3);
+            pillEl.style.transform = `translate3d(0, ${pTy.toFixed(2)}px, 0) scale(${pScale.toFixed(4)})`;
+            pillEl.style.borderColor = `rgba(255, 255, 255, ${(0.24 + hitGlow * 0.65).toFixed(3)})`;
+            pillEl.style.boxShadow = `0 18px 46px rgba(0,0,0,0.85), 0 0 ${(32 * hitGlow).toFixed(1)}px rgba(255,255,255,${(hitGlow * 0.35).toFixed(3)}), inset 0 1px 0 rgba(255,255,255,0.22)`;
+          }
+        }
+      }
+
+      // =======================================================================
+      // 42.0s - 48.0s: SELF-HOST FINALE & HERO VESPER LOCKUP
+      // =======================================================================
+      const B5_CMD1 = 'npm run setup:self-host';
+      const B5_CMD2 = 'eve deploy';
+
+      function renderFinale(t) {
+        const visible = t >= 41.96;
+        setSceneVisible(els.finale, visible, 1);
+        if (!visible) return;
+
+        // 1. 3D-tilted Terminal (42.0s - 45.02s)
+        if (t < 45.05) {
+          const dt = Math.max(0, t - 42.00);
+          const enterS = spring(dt, 210, 19);
+          const exitP = easeInExpo(progress(t, 44.62, 45.02));
+
+          const driftY = Math.sin(t * 1.4) * 1.2;
+          const rotX = lerp(18, 8, enterS) + lerp(0, 14, exitP);
+          const rotY = lerp(10, -6, enterS) + driftY;
+          const scale = lerp(0.84, 1.0, enterS) * lerp(1.0, 0.72, exitP);
+          const ty = lerp(70, 0, enterS) + lerp(0, 35, exitP);
+          const termOp = easeOutExpo(progress(t, 41.98, 42.16)) * (1 - exitP);
+
+          els.b5TermStage.style.opacity = termOp.toFixed(3);
+          els.b5TermRig.style.transform = `translate3d(0, ${ty.toFixed(2)}px, 0) rotateX(${rotX.toFixed(3)}deg) rotateY(${rotY.toFixed(3)}deg) scale(${scale.toFixed(4)})`;
+          els.b5TermRig.style.filter = exitP > 0.05 ? `blur(${(exitP * 10).toFixed(1)}px)` : 'none';
+
+          renderSheen(els.b5Sheen, t, 42.20, 43.35, 0.85);
+
+          // Command 1: $ npm run setup:self-host (42.15s - 42.90s, synced to terminal keystroke SFX)
+          const c1P = progress(t, 42.15, 42.90);
+          const c1Len = Math.floor(c1P * B5_CMD1.length + 0.0001);
+          els.b5Cmd1.textContent = B5_CMD1.slice(0, c1Len);
+          els.b5Caret1.style.opacity = t >= 42.15 && t < 43.00 ? '1' : '0';
+
+          // Command 2: $ eve deploy (43.05s - 43.45s, synced to terminal keystroke SFX)
+          const showL2 = t >= 43.05;
+          els.b5Line2.style.opacity = showL2 ? '1' : '0';
+          const c2P = progress(t, 43.05, 43.45);
+          const c2Len = Math.floor(c2P * B5_CMD2.length + 0.0001);
+          els.b5Cmd2.textContent = B5_CMD2.slice(0, c2Len);
+          els.b5Caret2.style.opacity = showL2 && t < 43.52 ? '1' : '0';
+
+          // 4 rapid-fire staggered emerald checkmarks synced to checkmark chimes (43.50, 43.75, 44.00, 44.25)
+          const chkStarts = [43.50, 43.75, 44.00, 44.25];
+          for (let i = 0; i < 4; i++) {
+            const cdt = t - chkStarts[i];
+            if (cdt <= 0) {
+              els.b5Checks[i].style.opacity = '0';
+              els.b5Checks[i].style.transform = 'translate3d(0, 18px, 0) scale(0.88)';
+            } else {
+              const cs = spring(cdt, 340, 18);
+              const sc = lerp(0.88, 1.0, cs);
+              const cty = lerp(18, 0, cs);
+              els.b5Checks[i].style.opacity = easeOutExpo(progress(cdt, 0, 0.14)).toFixed(3);
+              els.b5Checks[i].style.transform = `translate3d(0, ${cty.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
+            }
+          }
+        } else {
+          els.b5TermStage.style.opacity = '0';
+        }
+
+        // 2. Final Hero Vesper Lockup (45.0s - 48.0s)
+        if (t >= 44.98) {
+          const dt = t - 45.00;
+          const outFade = easeOutExpo(progress(t, 44.98, 45.28));
+          const markS = spring(dt, 240, 17);
+          const wordS = spring(Math.max(0, dt - 0.06), 220, 19);
+          const collabS = spring(Math.max(0, dt - 0.16), 220, 20);
+          const ctaP = easeOutExpo(progress(dt, 0.30, 0.85));
+
+          els.b5Outro.style.opacity = outFade.toFixed(3);
+          els.b5OutroMark.style.transform = `scale(${lerp(0.62, 1.0, markS).toFixed(4)})`;
+          els.b5OutroVesper.style.transform = `rotate(${lerp(-90, 0, markS).toFixed(2)}deg)`;
+
+          // Chrome light glint across "Vesper" wordmark (45.55s - 47.15s)
+          const glintP = easeInOutCubic(progress(t, 45.55, 47.15));
+          els.b5OutroWordmark.style.backgroundPosition = `${lerp(125, -25, glintP).toFixed(1)}% 0%`;
+          els.b5OutroWordmark.style.transform = `translate3d(0, ${lerp(24, 0, wordS).toFixed(2)}px, 0) scale(${lerp(1.08, 1.0, wordS).toFixed(4)})`;
+
+          els.b5OutroCollab.style.opacity = easeOutExpo(progress(dt, 0.16, 0.48)).toFixed(3);
+          els.b5OutroCollab.style.transform = `translate3d(0, ${lerp(18, 0, collabS).toFixed(2)}px, 0)`;
+
+          els.b5OutroCta.style.opacity = (ctaP * 0.92).toFixed(3);
+          els.b5OutroCta.style.transform = `translate3d(0, ${lerp(12, 0, ctaP).toFixed(2)}px, 0)`;
+        } else {
+          els.b5Outro.style.opacity = '0';
+        }
+      }
+
+      // =======================================================================
+      // Master Deterministic 60fps Render Hook
+      // =======================================================================
+      window.__renderFrame = function (frame, total, fps) {
+        const f = Number(frame) || 0;
+        const tot = Number(total) || 2880;
+        const rate = Number(fps) || 60;
+        const t = f / rate;
+
+        els.progressFill.style.width = `${(clamp01(f / (tot - 1)) * 100).toFixed(3)}%`;
+
+        renderAtmosphere(t);
+        renderBeatTag(t);
+        renderColdOpen(t);
+        renderBeat1(t);
+        renderInterstitial(t);
+        renderBeatDemo(t);
+        renderBeat4(t);
+        renderFinale(t);
+      };
+
+      // Initialize frame 0 immediately on load
+      window.__renderFrame(0, 2880, 60);
+    })();
+  </script>
+</body>
+</html>
